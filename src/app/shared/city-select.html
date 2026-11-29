@@ -1,0 +1,34 @@
+<div class="relative">
+  <input
+    type="text"
+    role="combobox"
+    aria-autocomplete="list"
+    [attr.aria-expanded]="open()"
+    placeholder="Select City"
+    class="h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+    [class.mt-1.5]="labeled()"
+    [value]="query()"
+    (input)="onInput($any($event.target).value)"
+    (focus)="open.set(true)"
+    (blur)="close()"
+  />
+  @if (open()) {
+    <ul class="absolute z-30 mt-1 max-h-60 w-full overflow-auto rounded-md border border-black/10 bg-white py-1 shadow-lg" role="listbox">
+      @for (city of filtered(); track city) {
+        <li>
+          <button
+            type="button"
+            class="w-full px-3 py-2 text-left text-sm text-gray-900 hover:bg-gray-50"
+            role="option"
+            (mousedown)="$event.preventDefault()"
+            (click)="pick(city)"
+          >
+            {{ city }}
+          </button>
+        </li>
+      } @empty {
+        <li class="px-3 py-2 text-sm text-gray-400">No matches</li>
+      }
+    </ul>
+  }
+</div>

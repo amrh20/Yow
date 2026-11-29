@@ -1,10 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { map } from 'rxjs';
+import { combineLatest, map } from 'rxjs';
 
-import { CatalogService, Product } from '../../catalog/catalog.service';
+import { CatalogService, Product, ProductSort } from '../../catalog/catalog.service';
 import { ProductCardComponent } from '../../catalog/product-card';
 import { CategoryLabelPipe } from '../../i18n/localize';
 
@@ -18,10 +18,14 @@ type SortKey = 'featured' | 'price-asc' | 'price-desc';
 export class CategoryViewComponent {
   private readonly catalog = inject(CatalogService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly categories = this.catalog.categories;
   readonly sort = signal<SortKey>('featured');
   readonly saleOnly = signal(false);
+  readonly filtersOpen = signal(false);
+  readonly products = signal<Product[]>([]);
+  readonly loading = signal(false);
 
   private readonly slug = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('slug'))),
@@ -33,40 +37,90 @@ export class CategoryViewComponent {
     return slug ? this.catalog.categoryBySlug(slug) : undefined;
   });
 
-  readonly products = computed(() => {
-    const slug = this.slug();
-    let items = this.catalog.productsFor(slug && this.catalog.categoryBySlug(slug) ? slug : null);
-    if (slug && !this.catalog.categoryBySlug(slug)) {
-      items = [];
-    }
-    if (this.saleOnly()) {
-      items = items.filter((product) => product.compareAt !== null);
-    }
-    return this.sortProducts(items, this.sort());
-  });
-
   readonly missing = computed(() => {
     const slug = this.slug();
-    return !!slug && !this.catalog.categoryBySlug(slug);
+    const loaded = this.categories().length > 0;
+    return !!slug && loaded && !this.catalog.categoryBySlug(slug);
   });
+
+  constructor() {
+    combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([params, query]) => {
+      const sort = query.get('sort');
+      if (sort === 'price-asc' || sort === 'price-desc' || sort === 'featured') {
+        this.sort.set(sort);
+      }
+      this.saleOnly.set(query.get('saleOnly') === 'true');
+    });
+
+    effect(() => {
+      const slug = this.slug();
+      const sort = this.sort();
+      const saleOnly = this.saleOnly();
+      if (slug && this.categories().length > 0 && !this.catalog.categoryBySlug(slug)) {
+        this.products.set([]);
+        this.loading.set(false);
+        return;
+      }
+
+      this.loading.set(true);
+      this.catalog
+        .listProducts({
+          category: slug ?? undefined,
+          sort: this.toApiSort(sort),
+          saleOnly,
+        })
+        .subscribe({
+          next: (items) => {
+            this.products.set(items);
+            this.loading.set(false);
+          },
+          error: () => {
+            this.products.set([]);
+            this.loading.set(false);
+          },
+        });
+    });
+  }
 
   setSort(value: string): void {
     if (value === 'price-asc' || value === 'price-desc' || value === 'featured') {
       this.sort.set(value);
+      this.syncQueryParams();
     }
+  }
+
+  openFilters(): void {
+    this.filtersOpen.set(true);
+  }
+
+  closeFilters(): void {
+    this.filtersOpen.set(false);
   }
 
   toggleSale(checked: boolean): void {
     this.saleOnly.set(checked);
+    this.syncQueryParams();
   }
 
-  private sortProducts(items: Product[], sort: SortKey): Product[] {
-    const copy = [...items];
+  private syncQueryParams(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        sort: this.sort(),
+        saleOnly: this.saleOnly() ? 'true' : null,
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  private toApiSort(sort: SortKey): ProductSort {
     if (sort === 'price-asc') {
-      copy.sort((a, b) => a.price - b.price);
-    } else if (sort === 'price-desc') {
-      copy.sort((a, b) => b.price - a.price);
+      return 'price_asc';
     }
-    return copy;
+    if (sort === 'price-desc') {
+      return 'price_desc';
+    }
+    return 'featured';
   }
 }

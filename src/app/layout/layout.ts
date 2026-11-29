@@ -2,11 +2,14 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { AuthService } from '../auth/auth.service';
+import { CustomerAuthService } from '../auth/customer-auth.service';
 import { CartService } from '../cart/cart.service';
 import { LocationPromptComponent } from '../location/location-prompt';
 import { LocationService } from '../location/location.service';
+import { CustomerProfileService } from '../profile/customer-profile.service';
+import { CatalogService } from '../catalog/catalog.service';
 import { ToastComponent } from '../ui/toast';
+import { WishlistService } from '../wishlist/wishlist.service';
 
 @Component({
   selector: 'app-layout',
@@ -16,17 +19,33 @@ import { ToastComponent } from '../ui/toast';
 })
 export class LayoutComponent implements OnInit {
   private readonly translate = inject(TranslateService);
-  private readonly auth = inject(AuthService);
+  private readonly auth = inject(CustomerAuthService);
   private readonly cart = inject(CartService);
+  private readonly wishlist = inject(WishlistService);
+  private readonly profile = inject(CustomerProfileService);
+  private readonly catalog = inject(CatalogService);
   private readonly location = inject(LocationService);
 
   readonly currentUser = this.auth.currentUser;
+
+  get isLoggedIn(): boolean {
+    return this.auth.isLoggedIn();
+  }
+
+  /** First letters of the first and last name, e.g. "Amr Omar" → "AO". */
+  get userInitials(): string {
+    const parts = (this.currentUser()?.fullName ?? '').trim().split(/\s+/).filter(Boolean);
+    const first = parts[0]?.charAt(0) ?? '';
+    const last = parts.length > 1 ? (parts[parts.length - 1]?.charAt(0) ?? '') : '';
+    return (first + last).toUpperCase();
+  }
 
   readonly currentLang = signal('en');
   readonly menuOpen = signal(false);
   readonly searchOpen = signal(false);
   readonly searchQuery = signal('');
   readonly cartCount = this.cart.count;
+  readonly wishlistCount = this.wishlist.count;
   readonly showLocationPrompt = this.location.showPrompt;
   readonly deliveryAddress = this.location.location;
   readonly year = new Date().getFullYear();
@@ -44,6 +63,14 @@ export class LayoutComponent implements OnInit {
 
   ngOnInit(): void {
     this.location.ensureRestored();
+    this.catalog.loadCategories().subscribe();
+    this.cart.refresh().subscribe();
+    if (this.auth.isLoggedIn()) {
+      this.wishlist.loadWishlist().subscribe();
+      this.profile.loadProfile().subscribe({
+        next: (account) => this.auth.applyProfile(account.fullName, account.mobileNumber),
+      });
+    }
   }
 
   changeLanguage(lang: string): void {

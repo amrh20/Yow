@@ -1,4 +1,5 @@
 export const environment = {
   production: true,
-  mapsApiKey: 'YOUR_API_KEY_HERE',
+  apiUrl: 'http://localhost:3000',
+  mapsApiKey: 'AIzaSyAw7RIqxwWQYrdwbXvuSP5C6yHEym_odWc',
 };

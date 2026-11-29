@@ -31,7 +31,9 @@
       />
     </label>
 
-    @if (form.invalid && form.touched) {
+    @if (error()) {
+      <p class="text-sm text-primary">{{ error() | translate }}</p>
+    } @else if (form.invalid && form.touched) {
       <p class="text-sm text-primary">{{ 'AUTH.INVALID' | translate }}</p>
     }
 

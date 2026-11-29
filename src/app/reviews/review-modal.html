@@ -1,0 +1,91 @@
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+  (click)="close()"
+>
+  <div
+    class="relative w-full max-w-md rounded-xl border border-black/10 bg-white p-5 shadow-lg"
+    (click)="$event.stopPropagation()"
+    role="dialog"
+    [attr.aria-label]="'REVIEWS.RATE_PRODUCT' | translate"
+  >
+    <button
+      type="button"
+      class="absolute end-3 top-3 text-lg leading-none text-gray-400 hover:text-gray-700"
+      [attr.aria-label]="'REVIEWS.CLOSE' | translate"
+      [disabled]="submitting()"
+      (click)="close()"
+    >
+      ×
+    </button>
+
+    <div class="flex items-center gap-3 pe-6">
+      <img
+        [src]="productThumbnail() | assetUrl"
+        [alt]="productName() | productLabel: productId()"
+        class="h-14 w-14 shrink-0 rounded-lg bg-black/5 object-cover"
+      />
+      <div class="min-w-0">
+        <p class="text-xs font-medium uppercase tracking-wide text-black/45">
+          {{ 'REVIEWS.RATE_PRODUCT' | translate }}
+        </p>
+        <p class="mt-0.5 truncate text-sm font-semibold text-black">
+          {{ productName() | productLabel: productId() }}
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-5 flex items-center justify-center gap-1" (mouseleave)="clearHover()">
+      @for (star of stars; track star) {
+        <button
+          type="button"
+          class="rounded p-0.5 transition-transform hover:scale-110"
+          [attr.aria-label]="'REVIEWS.STAR_LABEL' | translate: { rating: star }"
+          (mouseenter)="setHover(star)"
+          (focus)="setHover(star)"
+          (blur)="clearHover()"
+          (click)="selectRating(star)"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            class="h-8 w-8"
+            [class.text-amber-400]="star <= displayRating()"
+            [class.fill-amber-400]="star <= displayRating()"
+            [class.text-gray-300]="star > displayRating()"
+            [class.fill-gray-200]="star > displayRating()"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 2.25l2.83 5.73 6.32.92-4.57 4.46 1.08 6.3L12 16.77l-5.66 2.97 1.08-6.3-4.57-4.46 6.32-.92L12 2.25z"
+            />
+          </svg>
+        </button>
+      }
+    </div>
+
+    <label class="mt-5 block">
+      <span class="sr-only">{{ 'REVIEWS.COMMENT' | translate }}</span>
+      <textarea
+        rows="4"
+        class="w-full resize-none rounded-lg border border-black/15 bg-white px-3 py-2.5 text-sm text-black outline-none transition placeholder:text-black/35 focus:border-black/40"
+        [placeholder]="'REVIEWS.COMMENT_PLACEHOLDER' | translate"
+        [ngModel]="comment()"
+        (ngModelChange)="comment.set($event)"
+        [disabled]="submitting()"
+      ></textarea>
+    </label>
+
+    <button
+      type="button"
+      class="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-black px-4 py-3 text-sm font-semibold text-white transition hover:bg-black/90 disabled:cursor-not-allowed disabled:bg-gray-300"
+      [disabled]="rating() < 1 || submitting()"
+      (click)="submit()"
+    >
+      @if (submitting()) {
+        {{ 'REVIEWS.SUBMITTING' | translate }}
+      } @else {
+        {{ 'REVIEWS.SUBMIT' | translate }}
+      }
+    </button>
+  </div>
+</div>

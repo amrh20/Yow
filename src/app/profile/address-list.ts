@@ -1,28 +1,35 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { TokenLabelPipe } from '../i18n/localize';
+import { CustomerAuthService } from '../auth/customer-auth.service';
 import { AddressFormComponent } from './address-form';
-import { Address, AddressService } from './address.service';
+import { CustomerAddress, CustomerProfileService } from './customer-profile.service';
 
 @Component({
   selector: 'app-address-list',
-  imports: [AddressFormComponent, TranslatePipe, TokenLabelPipe],
+  imports: [AddressFormComponent, TranslatePipe],
   templateUrl: './address-list.html',
 })
-export class AddressListComponent {
-  private readonly addressesApi = inject(AddressService);
+export class AddressListComponent implements OnInit {
+  private readonly profile = inject(CustomerProfileService);
+  private readonly auth = inject(CustomerAuthService);
 
-  readonly addresses = this.addressesApi.addresses;
-  readonly editing = signal<Address | null>(null);
+  readonly addresses = this.profile.addresses;
+  readonly editing = signal<CustomerAddress | null>(null);
   readonly formOpen = signal(false);
+
+  ngOnInit(): void {
+    if (this.auth.isLoggedIn()) {
+      this.profile.loadProfile().subscribe();
+    }
+  }
 
   startAdd(): void {
     this.editing.set(null);
     this.formOpen.set(true);
   }
 
-  startEdit(address: Address): void {
+  startEdit(address: CustomerAddress): void {
     this.editing.set(address);
     this.formOpen.set(true);
   }
@@ -32,10 +39,17 @@ export class AddressListComponent {
     this.editing.set(null);
   }
 
-  remove(address: Address): void {
-    this.addressesApi.remove(address.id);
-    if (this.editing()?.id === address.id) {
-      this.closeForm();
-    }
+  remove(address: CustomerAddress): void {
+    this.profile.removeAddress(address.id).subscribe({
+      next: () => {
+        if (this.editing()?.id === address.id) {
+          this.closeForm();
+        }
+      },
+    });
+  }
+
+  setDefault(address: CustomerAddress): void {
+    this.profile.setDefaultAddress(address.id).subscribe();
   }
 }

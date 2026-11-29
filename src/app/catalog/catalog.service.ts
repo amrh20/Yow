@@ -1,6 +1,12 @@
-import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { Observable, map, tap } from 'rxjs';
+
+import { resolveAssetUrl } from '../core/assets/asset-url';
+import { environment } from '../../environments/environment';
 
 export interface Category {
+  id: string;
   slug: string;
   name: string;
   nameAr: string;
@@ -23,8 +29,16 @@ export interface Product {
   id: string;
   name: string;
   category: string;
+  /** Selling price (same as `finalPrice`). */
   price: number;
+  basePrice: number;
+  finalPrice: number;
   compareAt: number | null;
+  isBestSeller: boolean;
+  isNewProduct: boolean;
+  isHotDealActive: boolean;
+  hotDealEndDate?: string;
+  discountPercentage: number | null;
   image: string;
   images: string[];
   description: string;
@@ -32,121 +46,313 @@ export interface Product {
   descriptionAr: string;
   options: ProductOption[];
   variants: ProductVariant[];
+  /** First available combination. Used when adding from a product card. */
+  defaultCombinationId?: string | null;
+  stockDistribution?: { yow?: number };
+  variantGroups?: VariantGroup[];
+  combinations?: ProductCombination[];
+  hasVariants?: boolean;
+  averageRating?: number;
+  reviewsCount?: number;
+  commentsCount?: number;
+}
+
+export interface VariantGroup {
+  id: string;
+  name: string;
+  options: { id: string; label: string; name: string; hexCode?: string }[];
+}
+
+export interface ProductCombination {
+  id: string;
+  label: string;
+  skuMapping: Record<string, string>;
+  price: number;
+  finalPrice: number;
+  compareAt: number | null;
+  isAvailable: boolean;
+  stockDistribution?: { yow?: number };
+}
+
+export interface ProductDetail extends Product {
+  variantGroups: VariantGroup[];
+  combinations: ProductCombination[];
+}
+
+interface StoreCategoryResponse {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl?: string | null;
+  image?: string | null;
+  thumbnail?: string | null;
+}
+
+export interface StoreProductListItem {
+  id: string;
+  name: string;
+  thumbnail: string;
+  category: string;
+  price: number;
+  discountValue?: number | null;
+  finalPrice: number;
+  isBestSeller?: boolean;
+  isNewProduct?: boolean;
+  isHotDealActive?: boolean;
+  hotDealEndDate?: string;
+  discountPercentage?: number | null;
+  defaultCombinationId?: string | null;
+  hasVariants?: boolean;
+  variants?: VariantGroup[];
+  combinations?: Array<{ id: string }>;
+  averageRating?: number;
+  reviewsCount?: number;
+  commentsCount?: number;
+}
+
+interface StoreProductListResponse {
+  items: StoreProductListItem[];
+}
+
+interface StoreProductDetailResponse {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  discountValue: number | null;
+  finalPrice: number;
+  isBestSeller?: boolean;
+  isNewProduct?: boolean;
+  isHotDealActive?: boolean;
+  hotDealEndDate?: string;
+  discountPercentage?: number | null;
+  description: string;
+  media: Array<{ url: string; isThumbnail: boolean }>;
+  variants: VariantGroup[];
+  combinations: Array<{
+    id: string;
+    label: string;
+    skuMapping: Record<string, string>;
+    price: number;
+    discountValue: number | null;
+    finalPrice: number;
+    isAvailable: boolean;
+    stockDistribution?: { yow?: number };
+  }>;
+  stockDistribution?: { yow?: number };
+  averageRating?: number;
+  reviewsCount?: number;
+  commentsCount?: number;
+}
+
+export type ProductSort = 'featured' | 'price_asc' | 'price_desc';
+
+export interface ProductListQuery {
+  category?: string | null;
+  sort?: ProductSort;
+  saleOnly?: boolean;
+  promotionsOnly?: boolean;
+  limit?: number;
 }
 
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
-  readonly categories: Category[] = [
-    { slug: 'apparel', name: 'Apparel', nameAr: 'ملابس', image: 'https://picsum.photos/seed/yow-apparel/900/1100' },
-    { slug: 'home', name: 'Home', nameAr: 'المنزل', image: 'https://picsum.photos/seed/yow-home/900/1100' },
-    { slug: 'footwear', name: 'Footwear', nameAr: 'أحذية', image: 'https://picsum.photos/seed/yow-footwear/900/1100' },
-    { slug: 'beauty', name: 'Beauty', nameAr: 'تجميل', image: 'https://picsum.photos/seed/yow-beauty/900/1100' },
-    { slug: 'accessories', name: 'Accessories', nameAr: 'إكسسوارات', image: 'https://picsum.photos/seed/yow-accessories/900/1100' },
-    { slug: 'living', name: 'Living', nameAr: 'المعيشة', image: 'https://picsum.photos/seed/yow-living/900/1100' },
-  ];
+  private readonly http = inject(HttpClient);
+  private readonly categoriesSignal = signal<Category[]>([]);
+  private readonly productCache = signal<Map<string, ProductDetail>>(new Map());
 
-  readonly products: Product[] = [
-    this.product('1', 'Wool overcoat', 'معطف صوف', 'apparel', 2400, 3100, 'coat', 'A heavy wool coat with a clean shoulder and a hidden button placket.', 'معطف صوف ثقيل بكتف نظيف وأزرار مخفية.', [
-      { name: 'Size', values: ['S', 'M', 'L'] },
-      { name: 'Color', values: ['Black', 'Navy', 'Ivory'] },
-    ]),
-    this.product('2', 'Cotton shirt', 'قميص قطن', 'apparel', 680, null, 'shirt', 'Washed cotton with a soft collar and a straight hem.', 'قطن مغسول بياقة ناعمة وحافة مستقيمة.', [
-      { name: 'Size', values: ['S', 'M', 'L'] },
-      { name: 'Color', values: ['Ivory', 'Sand'] },
-    ]),
-    this.product('3', 'Tailored trousers', 'بنطلون مفصل', 'apparel', 920, 1100, 'trousers', 'A straight leg with a pressed crease and side pockets.', 'قصة مستقيمة بكسر مضغوط وجيوب جانبية.', [
-      { name: 'Size', values: ['S', 'M', 'L'] },
-      { name: 'Color', values: ['Black', 'Sand'] },
-    ]),
-    this.product('4', 'Linen throw', 'غطاء كتان', 'home', 540, null, 'throw', 'Stonewashed linen, light enough for a sofa or a bed.', 'كتان مغسول بالحجر، خفيف للأريكة أو السرير.'),
-    this.product('5', 'Ceramic vase', 'فازة خزف', 'home', 320, 420, 'vase', 'A hand-thrown vase with a matte glaze.', 'فازة مشكلة يدوياً بطلاء مطفي.'),
-    this.product('6', 'Oak side table', 'طاولة جانبية من البلوط', 'home', 1850, null, 'table', 'Solid oak with a slim top and tapered legs.', 'بلوط صلب بسطح نحيف وأرجل مستدقة.'),
-    this.product('7', 'Leather sneakers', 'سنيكرز جلد', 'footwear', 1450, 1750, 'sneakers', 'Soft leather with a cup sole and a padded collar.', 'جلد ناعم بنعل مقعر وياقة مبطنة.', [
-      { name: 'Size', values: ['40', '41', '42', '43'] },
-      { name: 'Color', values: ['Ivory', 'Black'] },
-    ]),
-    this.product('8', 'Suede loafers', 'لوفر سويد', 'footwear', 1600, null, 'loafers', 'Unlined suede with a low heel.', 'سويد بدون بطانة بكعب منخفض.', [
-      { name: 'Size', values: ['40', '41', '42', '43'] },
-      { name: 'Color', values: ['Sand', 'Navy'] },
-    ]),
-    this.product('9', 'Daily serum', 'سيروم يومي', 'beauty', 390, 480, 'serum', 'A light serum for everyday use.', 'سيروم خفيف للاستخدام اليومي.'),
-    this.product('10', 'Soft balm', 'بلسم ناعم', 'beauty', 150, null, 'balm', 'A small tin of unscented balm.', 'علبة صغيرة من بلسم بدون عطر.', [
-      { name: 'Size', values: ['Small', 'Large'] },
-    ], 30),
-    this.product('11', 'Slim leather belt', 'حزام جلد رفيع', 'accessories', 450, null, 'belt', 'Full-grain leather with a plain buckle.', 'جلد كامل الحبة بإبزيم بسيط.', [
-      { name: 'Size', values: ['S', 'M', 'L'] },
-      { name: 'Color', values: ['Black', 'Sand'] },
-    ]),
-    this.product('12', 'Steel watch', 'ساعة فولاذ', 'accessories', 2200, 2600, 'watch', 'A slim steel case with a clean dial.', 'علبة فولاذ نحيفة بقرص نظيف.', [
-      { name: 'Color', values: ['Black', 'Ivory'] },
-    ]),
-    this.product('13', 'Floor lamp', 'مصباح أرضي', 'living', 980, 1200, 'lamp', 'A linen shade on a thin metal stem.', 'غلاف كتان على ساق معدنية رفيعة.'),
-    this.product('14', 'Wool rug', 'سجادة صوف', 'living', 2750, null, 'rug', 'A flatweave wool rug in a quiet stripe.', 'سجادة صوف منسوجة بخطوط هادية.'),
-  ];
+  readonly categories = this.categoriesSignal.asReadonly();
 
-  productById(id: string): Product | undefined {
-    return this.products.find((product) => product.id === id);
+  loadCategories(): Observable<Category[]> {
+    return this.http.get<StoreCategoryResponse[]>(`${environment.apiUrl}/store/categories`).pipe(
+      map((items) =>
+        items.map((item) => ({
+          id: item.id,
+          slug: item.slug,
+          name: item.name,
+          nameAr: item.name,
+          image: resolveAssetUrl(item.imageUrl || item.image || item.thumbnail),
+        })),
+      ),
+      tap((items) => this.categoriesSignal.set(items)),
+    );
   }
 
-  private product(
-    id: string,
-    name: string,
-    nameAr: string,
-    category: string,
-    price: number,
-    compareAt: number | null,
-    seed: string,
-    description: string,
-    descriptionAr: string,
-    options: ProductOption[] = [],
-    priceStep = 0,
-  ): Product {
-    const images = [1, 2, 3].map((frame) => `https://picsum.photos/seed/yow-${seed}-${frame}/900/1100`);
-    const variants = this.variantsFor(id, price, compareAt, options, priceStep);
-    return {
-      id,
-      name,
-      nameAr,
-      category,
-      price,
-      compareAt,
-      image: images[0],
-      images,
-      description,
-      descriptionAr,
-      options,
-      variants,
-    };
-  }
-
-  private variantsFor(
-    id: string,
-    price: number,
-    compareAt: number | null,
-    options: ProductOption[],
-    priceStep: number,
-  ): ProductVariant[] {
-    const source = options.find((option) => option.name === 'Size');
-    if (!source) {
-      return [{ id: `${id}-1`, name: 'Standard', price, compareAtPrice: compareAt }];
+  listProducts(query: ProductListQuery): Observable<Product[]> {
+    let params = new HttpParams();
+    if (query.category) {
+      params = params.set('category', query.category);
     }
-    const step = priceStep || Math.round(price * 0.08);
-    return source.values.map((name, index) => ({
-      id: `${id}-${index + 1}`,
-      name,
-      price: price + step * index,
-      compareAtPrice: compareAt === null ? null : compareAt + step * index,
-    }));
+    if (query.sort) {
+      params = params.set('sort', query.sort);
+    }
+    if (query.saleOnly) {
+      params = params.set('saleOnly', 'true');
+    }
+    if (query.promotionsOnly) {
+      params = params.set('promotionsOnly', 'true');
+    }
+    if (query.limit) {
+      params = params.set('limit', String(query.limit));
+    }
+
+    return this.http
+      .get<StoreProductListResponse>(`${environment.apiUrl}/store/products`, { params })
+      .pipe(map((response) => response.items.map((item) => this.toListProduct(item))));
+  }
+
+  getProduct(id: string): Observable<ProductDetail> {
+    return this.http
+      .get<StoreProductDetailResponse>(`${environment.apiUrl}/store/products/${id}`)
+      .pipe(
+        map((response) => this.toDetailProduct(response)),
+        tap((product) => {
+          this.productCache.update((cache) => {
+            const next = new Map(cache);
+            next.set(id, product);
+            return next;
+          });
+        }),
+      );
+  }
+
+  productById(id: string): ProductDetail | undefined {
+    return this.productCache().get(id);
   }
 
   categoryBySlug(slug: string): Category | undefined {
-    return this.categories.find((category) => category.slug === slug);
+    return this.categoriesSignal().find((category) => category.slug === slug);
   }
 
-  productsFor(slug: string | null): Product[] {
-    if (!slug) {
-      return this.products;
+  categoryById(id: string): Category | undefined {
+    return this.categoriesSignal().find((category) => category.id === id);
+  }
+
+  mapListItem(item: StoreProductListItem): Product {
+    return this.toListProduct(item);
+  }
+
+  private toListProduct(item: StoreProductListItem): Product {
+    const product = this.mapStoreProductFields(item);
+    const variantGroups = item.variants ?? [];
+    const combinations = (item.combinations ?? []).map((combination) => ({
+      id: combination.id,
+      label: '',
+      skuMapping: {},
+      price: product.finalPrice,
+      finalPrice: product.finalPrice,
+      compareAt: null,
+      isAvailable: true,
+    }));
+    return {
+      ...product,
+      hasVariants: item.hasVariants === true || variantGroups.length > 0 || combinations.length > 0,
+      variantGroups,
+      combinations,
+    };
+  }
+
+  private mapStoreProductFields(item: {
+    id: string;
+    name: string;
+    category: string;
+    price: number;
+    finalPrice: number;
+    thumbnail?: string;
+    isBestSeller?: boolean;
+    isNewProduct?: boolean;
+    isHotDealActive?: boolean;
+    hotDealEndDate?: string;
+    discountPercentage?: number | null;
+    defaultCombinationId?: string | null;
+    averageRating?: number;
+    reviewsCount?: number;
+    commentsCount?: number;
+  }): Product {
+    const basePrice = item.price;
+    const finalPrice = item.finalPrice;
+    const onSale = finalPrice < basePrice;
+    const discountPercentage =
+      item.discountPercentage ??
+      (onSale ? CatalogService.computeDiscountPercentage(basePrice, finalPrice) : null);
+
+    return {
+      id: item.id,
+      name: item.name,
+      nameAr: item.name,
+      category: item.category,
+      price: finalPrice,
+      basePrice,
+      finalPrice,
+      compareAt: onSale ? basePrice : null,
+      isBestSeller: item.isBestSeller ?? false,
+      isNewProduct: item.isNewProduct ?? false,
+      isHotDealActive: item.isHotDealActive ?? false,
+      hotDealEndDate: item.hotDealEndDate,
+      discountPercentage,
+      defaultCombinationId: item.defaultCombinationId ?? null,
+      averageRating: item.averageRating ?? 0,
+      reviewsCount: item.reviewsCount ?? 0,
+      commentsCount: item.commentsCount ?? 0,
+      image: resolveAssetUrl(item.thumbnail ?? ''),
+      images: [resolveAssetUrl(item.thumbnail ?? '')],
+      description: '',
+      descriptionAr: '',
+      options: [],
+      variants: [],
+    };
+  }
+
+  private static computeDiscountPercentage(basePrice: number, finalPrice: number): number | null {
+    if (finalPrice >= basePrice || basePrice <= 0) {
+      return null;
     }
-    return this.products.filter((product) => product.category === slug);
+    return Math.round((1 - finalPrice / basePrice) * 100);
+  }
+
+  private toDetailProduct(item: StoreProductDetailResponse): ProductDetail {
+    const images = item.media.map((entry) => resolveAssetUrl(entry.url));
+    const thumbnail = resolveAssetUrl(
+      item.media.find((entry) => entry.isThumbnail)?.url ?? item.media[0]?.url ?? '',
+    );
+    const combinations: ProductCombination[] = item.combinations.map((combination) => ({
+      id: combination.id,
+      label: combination.label,
+      skuMapping: combination.skuMapping,
+      price: combination.price,
+      finalPrice: combination.finalPrice,
+      compareAt:
+        combination.finalPrice < combination.price ? combination.price : null,
+      isAvailable: combination.isAvailable,
+      stockDistribution: combination.stockDistribution,
+    }));
+
+    const mapped = this.mapStoreProductFields({
+      id: item.id,
+      name: item.name,
+      category: item.category,
+      price: item.price,
+      finalPrice: item.finalPrice,
+      thumbnail: thumbnail,
+      isBestSeller: item.isBestSeller,
+      isNewProduct: item.isNewProduct,
+      isHotDealActive: item.isHotDealActive,
+      hotDealEndDate: item.hotDealEndDate,
+      discountPercentage: item.discountPercentage,
+      averageRating: item.averageRating,
+      reviewsCount: item.reviewsCount,
+      commentsCount: item.commentsCount,
+    });
+
+    return {
+      ...mapped,
+      image: thumbnail,
+      images: images.length > 0 ? images : [thumbnail],
+      description: item.description,
+      descriptionAr: item.description,
+      variantGroups: item.variants,
+      combinations,
+      stockDistribution: item.stockDistribution,
+    };
   }
 }

@@ -8,44 +8,189 @@
   <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
     <div class="space-y-10">
       <section>
-        <h1 class="text-xl font-semibold tracking-tight">{{ 'CHECKOUT.ADDRESS' | translate }}</h1>
-        <div class="mt-4 grid gap-3 sm:grid-cols-2">
-          @for (address of addresses(); track address.id) {
-            <button
-              type="button"
-              class="rounded-lg border bg-white p-4 text-start"
-              [class.border-black]="selectedAddressId() === address.id"
-              [class.border-black/10]="selectedAddressId() !== address.id"
-              (click)="selectAddress(address.id)"
-            >
-              <p class="text-sm font-medium">{{ address.title | tokenLabel }}</p>
-              <p class="mt-1 text-sm text-black/60">{{ address.street }}</p>
-              <p class="text-sm text-black/60">{{ address.city }}</p>
-            </button>
-          }
+        <div class="flex items-center gap-3">
+          <a routerLink="/cart" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-gray-800 hover:bg-gray-100" [attr.aria-label]="'CHECKOUT.BACK' | translate">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="h-5 w-5 rtl:rotate-180" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+            </svg>
+          </a>
+          <h1 class="text-xl font-semibold tracking-tight">{{ 'CHECKOUT.TITLE' | translate }}</h1>
         </div>
-        @if (!addingAddress()) {
-          <button type="button" class="mt-4 text-sm font-medium hover:text-primary" (click)="showAddressForm()">
-            {{ 'CHECKOUT.ADD_ADDRESS' | translate }}
-          </button>
-        } @else {
-          <div class="mt-5 rounded-lg border border-black/10 bg-white p-5">
-            <app-address-form (saved)="addressSaved()" (cancelled)="addingAddress.set(false)" />
+        <form class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2" [formGroup]="form" (ngSubmit)="placeOrder()">
+          @if (savedAddresses().length > 0) {
+            <div class="md:col-span-2">
+              <p class="mb-3 text-sm font-medium">{{ 'CHECKOUT.ADDRESS' | translate }}</p>
+              @for (address of savedAddresses(); track address.id) {
+                <label
+                  class="mb-3 flex cursor-pointer items-start gap-3 rounded-lg border p-4"
+                  [class.border-red-600]="selectedAddressId() === address.id"
+                  [class.border-black/15]="selectedAddressId() !== address.id"
+                  (click)="selectSavedAddress(address.id)"
+                >
+                  <input
+                    type="radio"
+                    name="savedAddress"
+                    class="mt-1"
+                    [checked]="selectedAddressId() === address.id"
+                    (change)="selectSavedAddress(address.id)"
+                  />
+                  <span class="min-w-0 text-sm">
+                    <span class="block font-medium">{{ address.mainAddress }}</span>
+                    <span class="mt-1 block text-black/55">{{ address.city }}</span>
+                    <span class="mt-1 block text-black/55">{{ address.phoneNumber }}</span>
+                  </span>
+                </label>
+              }
+              <button
+                type="button"
+                class="w-full rounded-lg border border-dashed border-black/25 px-4 py-3 text-sm font-medium"
+                (click)="toggleNewAddressForm()"
+              >
+                + {{ 'CHECKOUT.ADD_ADDRESS' | translate }}
+              </button>
+            </div>
+          }
+          @if (showNewAddressForm()) {
+          <div class="md:col-span-2">
+            <input
+              type="text"
+              #mapSearchInput
+              placeholder="Search for your address..."
+              class="mb-2 w-full rounded-lg border p-3"
+            />
+            <div #mapContainer class="mb-6 h-64 w-full overflow-hidden rounded-lg bg-gray-100"></div>
           </div>
-        }
+          <label class="block">
+            <input
+              type="text"
+              formControlName="firstName"
+              [placeholder]="'CHECKOUT.FIRST_NAME' | translate"
+              class="h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+            />
+            @if (form.controls.firstName.touched && form.controls.firstName.hasError('required')) {
+              <p class="mt-1 text-xs text-red-600">{{ 'CHECKOUT.FIELD_REQUIRED' | translate }}</p>
+            }
+          </label>
+          <label class="block">
+            <input
+              type="text"
+              formControlName="lastName"
+              [placeholder]="'CHECKOUT.LAST_NAME' | translate"
+              class="h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+            />
+            @if (form.controls.lastName.touched && form.controls.lastName.hasError('required')) {
+              <p class="mt-1 text-xs text-red-600">{{ 'CHECKOUT.FIELD_REQUIRED' | translate }}</p>
+            }
+          </label>
+
+          <label class="block">
+            <input
+              type="text"
+              formControlName="phoneNumber"
+              [placeholder]="'CHECKOUT.PHONE' | translate"
+              class="h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+            />
+            @if (form.controls.phoneNumber.touched && form.controls.phoneNumber.hasError('required')) {
+              <p class="mt-1 text-xs text-red-600">{{ 'CHECKOUT.FIELD_REQUIRED' | translate }}</p>
+            }
+          </label>
+          <label class="block">
+            <app-city-select formControlName="city" />
+            @if (form.controls.city.touched && form.controls.city.hasError('required')) {
+              <p class="mt-1 text-xs text-red-600">{{ 'CHECKOUT.FIELD_REQUIRED' | translate }}</p>
+            }
+          </label>
+
+          <label class="block md:col-span-2">
+            <input
+              type="text"
+              formControlName="mainAddress"
+              [placeholder]="'CHECKOUT.STREET' | translate"
+              class="h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+            />
+            @if (form.controls.mainAddress.touched && form.controls.mainAddress.hasError('required')) {
+              <p class="mt-1 text-xs text-red-600">{{ 'CHECKOUT.FIELD_REQUIRED' | translate }}</p>
+            }
+          </label>
+
+          <hr class="col-span-1 my-2 border-gray-100 md:col-span-2" />
+
+          <label class="block">
+            <span class="mb-2 inline-block rounded bg-orange-100 px-2 py-1 text-xs text-orange-800">{{ 'CHECKOUT.OPTIONAL' | translate }}</span>
+            <input
+              type="text"
+              formControlName="area"
+              [placeholder]="'CHECKOUT.AREA' | translate"
+              class="h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+            />
+          </label>
+          <div class="hidden md:block"></div>
+
+          <label class="block">
+            <span class="mb-2 inline-block rounded bg-orange-100 px-2 py-1 text-xs text-orange-800">{{ 'CHECKOUT.OPTIONAL' | translate }}</span>
+            <input
+              type="text"
+              formControlName="district"
+              [placeholder]="'CHECKOUT.DISTRICT' | translate"
+              class="h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+            />
+          </label>
+
+          <label class="block">
+            <span class="mb-2 inline-block rounded bg-orange-100 px-2 py-1 text-xs text-orange-800">{{ 'CHECKOUT.OPTIONAL' | translate }}</span>
+            <input
+              type="text"
+              formControlName="buildingNumber"
+              [placeholder]="'CHECKOUT.BUILDING' | translate"
+              class="h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+            />
+          </label>
+          <label class="block">
+            <span class="mb-2 inline-block rounded bg-orange-100 px-2 py-1 text-xs text-orange-800">{{ 'CHECKOUT.OPTIONAL' | translate }}</span>
+            <input
+              type="text"
+              formControlName="floor"
+              [placeholder]="'CHECKOUT.FLOOR' | translate"
+              class="h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+            />
+          </label>
+
+          <label class="block">
+            <span class="mb-2 inline-block rounded bg-orange-100 px-2 py-1 text-xs text-orange-800">{{ 'CHECKOUT.OPTIONAL' | translate }}</span>
+            <input
+              type="text"
+              formControlName="apartment"
+              [placeholder]="'CHECKOUT.APARTMENT' | translate"
+              class="h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+            />
+          </label>
+          <label class="block">
+            <span class="mb-2 inline-block rounded bg-orange-100 px-2 py-1 text-xs text-orange-800">{{ 'CHECKOUT.OPTIONAL' | translate }}</span>
+            <input
+              type="text"
+              formControlName="postalCode"
+              [placeholder]="'CHECKOUT.POSTAL_CODE' | translate"
+              class="h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+            />
+          </label>
+
+          <label class="block md:col-span-2">
+            <span class="mb-2 inline-block rounded bg-orange-100 px-2 py-1 text-xs text-orange-800">{{ 'CHECKOUT.OPTIONAL' | translate }}</span>
+            <input
+              type="text"
+              formControlName="additionalDetails"
+              [placeholder]="'CHECKOUT.ADDITIONAL_DETAILS' | translate"
+              class="h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+            />
+          </label>
+          }
+        </form>
       </section>
 
       <section>
         <h2 class="text-xl font-semibold tracking-tight">{{ 'CHECKOUT.PAYMENT' | translate }}</h2>
-        <div class="mt-4 space-y-3">
-          <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-black/10 bg-white px-4 py-3 text-sm">
-            <input type="radio" name="payment" class="accent-black" [checked]="payment() === 'cod'" (change)="setPayment('cod')" />
-            {{ 'CHECKOUT.COD' | translate }}
-          </label>
-          <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-black/10 bg-white px-4 py-3 text-sm">
-            <input type="radio" name="payment" class="accent-black" [checked]="payment() === 'card'" (change)="setPayment('card')" />
-            {{ 'CHECKOUT.CARD' | translate }}
-          </label>
+        <div class="mt-4 rounded-lg border border-black/10 bg-white px-4 py-3 text-sm">
+          {{ 'CHECKOUT.COD' | translate }}
         </div>
       </section>
 
@@ -77,18 +222,24 @@
           <dt class="text-black/55">{{ 'CART.SHIPPING' | translate }}</dt>
           <dd>{{ summary().shipping === 0 ? ('CART.FREE' | translate) : ('EGP ' + (summary().shipping | number:'1.0-0')) }}</dd>
         </div>
+        @if (summary().appliedCoupon) {
+          <div class="flex justify-between">
+            <dt class="text-black/55">{{ 'CART.DISCOUNT' | translate }} ({{ summary().appliedCoupon }})</dt>
+            <dd class="text-green-600">- EGP {{ summary().discount | number:'1.0-0' }}</dd>
+          </div>
+        }
         <div class="flex justify-between border-t border-black/10 pt-3 text-base font-semibold">
           <dt>{{ 'CART.TOTAL' | translate }}</dt>
           <dd>EGP {{ summary().total | number:'1.0-0' }}</dd>
         </div>
       </dl>
       <p class="mt-4 text-xs leading-5 text-black/45">
-        {{ (payment() === 'cod' ? 'CHECKOUT.PAY_COD' : 'CHECKOUT.PAY_CARD') | translate }}
+        {{ 'CHECKOUT.PAY_COD' | translate }}
       </p>
       <button
         type="button"
         class="mt-5 h-12 w-full rounded-md bg-primary text-sm font-medium text-white disabled:opacity-40"
-        [disabled]="!selectedAddress()"
+        [disabled]="placing()"
         (click)="placeOrder()"
       >
         {{ 'CHECKOUT.PLACE' | translate }}

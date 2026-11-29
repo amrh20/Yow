@@ -5,50 +5,153 @@
   </section>
 } @else {
   <div class="flex flex-col gap-8 md:flex-row md:items-start">
-    <aside class="w-full shrink-0 md:w-52">
-      <h1 class="text-xl font-semibold tracking-tight">
-        @if (category(); as current) {
-          {{ current.name | categoryLabel: current.nameAr }}
-        } @else {
-          {{ 'SHOP.ALL' | translate }}
-        }
-      </h1>
-      <p class="mt-1 text-sm text-black/50">{{ products().length }} {{ 'SHOP.PIECES' | translate }}</p>
-
-      <label class="mt-8 block text-xs tracking-wide text-black/45">{{ 'SHOP.SORT' | translate }}</label>
-      <select
-        class="mt-2 h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
-        [value]="sort()"
-        (change)="setSort($any($event.target).value)"
+    <div class="flex items-start justify-between gap-3 md:hidden">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight">
+          @if (category(); as current) {
+            {{ current.name | categoryLabel: current.nameAr }}
+          } @else {
+            {{ 'SHOP.ALL' | translate }}
+          }
+        </h1>
+        <p class="mt-1 text-sm text-black/50">{{ products().length }} {{ 'SHOP.PIECES' | translate }}</p>
+      </div>
+      <button
+        type="button"
+        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-800 shadow-sm"
+        [attr.aria-label]="'SHOP.FILTERS' | translate"
+        (click)="openFilters()"
       >
-        <option value="featured">{{ 'SHOP.FEATURED' | translate }}</option>
-        <option value="price-asc">{{ 'SHOP.PRICE_ASC' | translate }}</option>
-        <option value="price-desc">{{ 'SHOP.PRICE_DESC' | translate }}</option>
-      </select>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="h-5 w-5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18M6 12h12M10 19h4" />
+        </svg>
+      </button>
+    </div>
 
-      <label class="mt-5 flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          class="h-4 w-4 accent-black"
-          [checked]="saleOnly()"
-          (change)="toggleSale($any($event.target).checked)"
-        />
-        {{ 'SHOP.SALE_ONLY' | translate }}
-      </label>
+    @if (filtersOpen()) {
+      <button
+        type="button"
+        class="fixed inset-0 z-40 bg-black/40 md:hidden"
+        [attr.aria-label]="'SHOP.FILTERS' | translate"
+        (click)="closeFilters()"
+      ></button>
+    }
 
-      <nav class="mt-8 hidden flex-col gap-2 text-sm md:flex" aria-label="Categories">
-        <a routerLink="/shop" class="text-black/60 hover:text-black" [class.text-black]="!category()" [class.font-medium]="!category()">{{ 'SHOP.ALL_SHORT' | translate }}</a>
-        @for (item of categories; track item.slug) {
-          <a
-            [routerLink]="['/category', item.slug]"
-            class="text-black/60 hover:text-black"
-            [class.text-black]="category()?.slug === item.slug"
-            [class.font-medium]="category()?.slug === item.slug"
-          >
-            {{ item.name | categoryLabel: item.nameAr }}
-          </a>
-        }
-      </nav>
+    <aside
+      class="w-full shrink-0 md:block md:w-64"
+      [class.max-md:hidden]="!filtersOpen()"
+      [class.max-md:fixed]="filtersOpen()"
+      [class.max-md:inset-y-0]="filtersOpen()"
+      [class.max-md:start-0]="filtersOpen()"
+      [class.max-md:z-50]="filtersOpen()"
+      [class.max-md:w-[min(20rem,88vw)]]="filtersOpen()"
+      [class.max-md:overflow-y-auto]="filtersOpen()"
+      [class.max-md:bg-white]="filtersOpen()"
+      [class.max-md:p-5]="filtersOpen()"
+      [class.max-md:shadow-xl]="filtersOpen()"
+    >
+      <div class="mb-4 flex items-center justify-between md:hidden">
+        <h2 class="text-lg font-bold">{{ 'SHOP.FILTERS' | translate }}</h2>
+        <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100" (click)="closeFilters()" [attr.aria-label]="'SHOP.FILTERS' | translate">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="h-5 w-5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="hidden md:block">
+        <h1 class="text-xl font-semibold tracking-tight">
+          @if (category(); as current) {
+            {{ current.name | categoryLabel: current.nameAr }}
+          } @else {
+            {{ 'SHOP.ALL' | translate }}
+          }
+        </h1>
+        <p class="mt-1 text-sm text-black/50">{{ products().length }} {{ 'SHOP.PIECES' | translate }}</p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm md:mt-6 max-md:border-0 max-md:p-0 max-md:shadow-none">
+        <h2 class="mb-4 hidden text-lg font-bold md:block">{{ 'SHOP.FILTERS' | translate }}</h2>
+
+        <div class="flex flex-col gap-6">
+          <div>
+            <label for="catalog-sort" class="mb-2 block text-sm font-semibold text-gray-900">{{ 'SHOP.SORT_BY' | translate }}</label>
+            <select
+              id="catalog-sort"
+              class="w-full bg-gray-50 border border-gray-200 text-gray-700 py-2.5 px-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent cursor-pointer"
+              [value]="sort()"
+              (change)="setSort($any($event.target).value)"
+            >
+              <option value="featured">{{ 'SHOP.FEATURED' | translate }}</option>
+              <option value="price-asc">{{ 'SHOP.PRICE_ASC' | translate }}</option>
+              <option value="price-desc">{{ 'SHOP.PRICE_DESC' | translate }}</option>
+            </select>
+          </div>
+
+          <hr class="border-gray-100" />
+
+          <nav aria-label="Categories">
+            <p class="mb-2 text-sm font-semibold text-gray-900">{{ 'SHOP.CATEGORIES' | translate }}</p>
+            <div class="flex flex-col">
+              <label
+                routerLink="/shop"
+                queryParamsHandling="merge"
+                class="flex items-center gap-3 p-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
+                [class.bg-red-50]="!category()"
+                (click)="closeFilters()"
+              >
+                <input
+                  type="radio"
+                  name="catalog-category"
+                  class="h-4 w-4 accent-red-600 pointer-events-none"
+                  [checked]="!category()"
+                  tabindex="-1"
+                />
+                <span class="text-sm text-gray-700" [class.font-semibold]="!category()" [class.text-gray-900]="!category()">{{ 'SHOP.ALL_SHORT' | translate }}</span>
+              </label>
+              @for (item of categories(); track item.slug) {
+                <label
+                  [routerLink]="['/category', item.slug]"
+                  queryParamsHandling="merge"
+                  class="flex items-center gap-3 p-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
+                  [class.bg-red-50]="category()?.slug === item.slug"
+                  (click)="closeFilters()"
+                >
+                  <input
+                    type="radio"
+                    name="catalog-category"
+                    class="h-4 w-4 accent-red-600 pointer-events-none"
+                    [checked]="category()?.slug === item.slug"
+                    tabindex="-1"
+                  />
+                  <span
+                    class="text-sm text-gray-700"
+                    [class.font-semibold]="category()?.slug === item.slug"
+                    [class.text-gray-900]="category()?.slug === item.slug"
+                  >
+                    {{ item.name | categoryLabel: item.nameAr }}
+                  </span>
+                </label>
+              }
+            </div>
+          </nav>
+
+          <hr class="border-gray-100" />
+
+          <div>
+            <p class="mb-2 text-sm font-semibold text-gray-900">{{ 'SHOP.OFFERS' | translate }}</p>
+            <label class="flex items-center gap-3 p-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors" [class.bg-red-50]="saleOnly()">
+              <input
+                type="checkbox"
+                class="h-4 w-4 accent-red-600"
+                [checked]="saleOnly()"
+                (change)="toggleSale($any($event.target).checked)"
+              />
+              <span class="text-sm text-gray-700" [class.font-semibold]="saleOnly()" [class.text-gray-900]="saleOnly()">{{ 'SHOP.SALE_ONLY' | translate }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
     </aside>
 
     @if (products().length === 0) {
