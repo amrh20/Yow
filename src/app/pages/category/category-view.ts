@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { combineLatest, map } from 'rxjs';
 
 import { CatalogService, Product, ProductSort } from '../../catalog/catalog.service';
-import { ProductCardComponent } from '../../catalog/product-card';
+import { ProductCardComponent, ProductCardVariant } from '../../catalog/product-card';
 import { CategoryLabelPipe } from '../../i18n/localize';
 
 type SortKey = 'featured' | 'price-asc' | 'price-desc';
@@ -24,6 +24,7 @@ export class CategoryViewComponent {
   readonly sort = signal<SortKey>('featured');
   readonly saleOnly = signal(false);
   readonly filtersOpen = signal(false);
+  readonly viewMode = signal<ProductCardVariant>('card');
   readonly products = signal<Product[]>([]);
   readonly loading = signal(false);
 
@@ -100,6 +101,10 @@ export class CategoryViewComponent {
   toggleSale(checked: boolean): void {
     this.saleOnly.set(checked);
     this.syncQueryParams();
+  }
+
+  setViewMode(mode: ProductCardVariant): void {
+    this.viewMode.set(mode === 'list' ? 'list' : 'card');
   }
 
   private syncQueryParams(): void {

@@ -1,24 +1,34 @@
 @if (missing()) {
-  <section class="rounded-lg border border-black/10 bg-white p-8">
-    <h1 class="text-xl font-semibold tracking-tight">{{ 'SHOP.NOT_FOUND' | translate }}</h1>
-    <a routerLink="/shop" class="mt-4 inline-block text-sm text-black/60 hover:text-black">{{ 'SHOP.BROWSE' | translate }}</a>
+  <section class="rounded-card border border-border bg-white p-8">
+    <h1 class="text-xl font-semibold tracking-tight text-text">{{ 'SHOP.NOT_FOUND' | translate }}</h1>
+    <a routerLink="/shop" class="mt-4 inline-block text-sm text-text-sub hover:text-primary">{{ 'SHOP.BROWSE' | translate }}</a>
   </section>
 } @else {
+  <nav class="mb-4 flex flex-wrap items-center gap-2 text-sm text-text-sub" aria-label="Breadcrumb">
+    <a routerLink="/" class="hover:text-primary">{{ 'SHOP.BREADCRUMB_HOME' | translate }}</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/shop" class="hover:text-primary">{{ 'NAV.SHOP' | translate }}</a>
+    @if (category(); as current) {
+      <span aria-hidden="true">/</span>
+      <span class="text-text">{{ current.name | categoryLabel: current.nameAr }}</span>
+    }
+  </nav>
+
   <div class="flex flex-col gap-8 md:flex-row md:items-start">
     <div class="flex items-start justify-between gap-3 md:hidden">
       <div>
-        <h1 class="text-xl font-semibold tracking-tight">
+        <h1 class="text-xl font-semibold tracking-tight text-text">
           @if (category(); as current) {
             {{ current.name | categoryLabel: current.nameAr }}
           } @else {
             {{ 'SHOP.ALL' | translate }}
           }
         </h1>
-        <p class="mt-1 text-sm text-black/50">{{ products().length }} {{ 'SHOP.PIECES' | translate }}</p>
+        <p class="mt-1 text-sm text-text-sub">{{ products().length }} {{ 'SHOP.PIECES' | translate }}</p>
       </div>
       <button
         type="button"
-        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-800 shadow-sm"
+        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-text shadow-sm"
         [attr.aria-label]="'SHOP.FILTERS' | translate"
         (click)="openFilters()"
       >
@@ -38,7 +48,7 @@
     }
 
     <aside
-      class="w-full shrink-0 md:block md:w-64"
+      class="w-full shrink-0 md:block md:w-72"
       [class.max-md:hidden]="!filtersOpen()"
       [class.max-md:fixed]="filtersOpen()"
       [class.max-md:inset-y-0]="filtersOpen()"
@@ -51,8 +61,8 @@
       [class.max-md:shadow-xl]="filtersOpen()"
     >
       <div class="mb-4 flex items-center justify-between md:hidden">
-        <h2 class="text-lg font-bold">{{ 'SHOP.FILTERS' | translate }}</h2>
-        <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100" (click)="closeFilters()" [attr.aria-label]="'SHOP.FILTERS' | translate">
+        <h2 class="text-lg font-bold text-text">{{ 'SHOP.FILTERS' | translate }}</h2>
+        <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-gray" (click)="closeFilters()">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="h-5 w-5" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" />
           </svg>
@@ -60,25 +70,25 @@
       </div>
 
       <div class="hidden md:block">
-        <h1 class="text-xl font-semibold tracking-tight">
+        <h1 class="text-xl font-semibold tracking-tight text-text">
           @if (category(); as current) {
             {{ current.name | categoryLabel: current.nameAr }}
           } @else {
             {{ 'SHOP.ALL' | translate }}
           }
         </h1>
-        <p class="mt-1 text-sm text-black/50">{{ products().length }} {{ 'SHOP.PIECES' | translate }}</p>
+        <p class="mt-1 text-sm text-text-sub">{{ products().length }} {{ 'SHOP.PIECES' | translate }}</p>
       </div>
 
-      <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm md:mt-6 max-md:border-0 max-md:p-0 max-md:shadow-none">
-        <h2 class="mb-4 hidden text-lg font-bold md:block">{{ 'SHOP.FILTERS' | translate }}</h2>
+      <div class="rounded-card border border-border bg-white p-5 shadow-sm md:mt-6 max-md:border-0 max-md:p-0 max-md:shadow-none">
+        <h2 class="mb-4 hidden text-lg font-bold text-text md:block">{{ 'SHOP.FILTERS' | translate }}</h2>
 
         <div class="flex flex-col gap-6">
           <div>
-            <label for="catalog-sort" class="mb-2 block text-sm font-semibold text-gray-900">{{ 'SHOP.SORT_BY' | translate }}</label>
+            <label for="catalog-sort" class="mb-2 block text-sm font-semibold text-text">{{ 'SHOP.SORT_BY' | translate }}</label>
             <select
               id="catalog-sort"
-              class="w-full bg-gray-50 border border-gray-200 text-gray-700 py-2.5 px-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent cursor-pointer"
+              class="w-full cursor-pointer rounded-lg border border-border bg-surface-gray px-3 py-2.5 text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
               [value]="sort()"
               (change)="setSort($any($event.target).value)"
             >
@@ -88,47 +98,43 @@
             </select>
           </div>
 
-          <hr class="border-gray-100" />
+          <hr class="border-border" />
 
           <nav aria-label="Categories">
-            <p class="mb-2 text-sm font-semibold text-gray-900">{{ 'SHOP.CATEGORIES' | translate }}</p>
+            <p class="mb-2 text-sm font-semibold text-text">{{ 'SHOP.CATEGORIES' | translate }}</p>
             <div class="flex flex-col">
               <label
                 routerLink="/shop"
                 queryParamsHandling="merge"
-                class="flex items-center gap-3 p-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
-                [class.bg-red-50]="!category()"
+                class="flex cursor-pointer items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-gray"
+                [class.bg-card-pink]="!category()"
                 (click)="closeFilters()"
               >
                 <input
                   type="radio"
                   name="catalog-category"
-                  class="h-4 w-4 accent-red-600 pointer-events-none"
+                  class="h-4 w-4 accent-primary pointer-events-none"
                   [checked]="!category()"
                   tabindex="-1"
                 />
-                <span class="text-sm text-gray-700" [class.font-semibold]="!category()" [class.text-gray-900]="!category()">{{ 'SHOP.ALL_SHORT' | translate }}</span>
+                <span class="text-sm text-text" [class.font-semibold]="!category()">{{ 'SHOP.ALL_SHORT' | translate }}</span>
               </label>
               @for (item of categories(); track item.slug) {
                 <label
                   [routerLink]="['/category', item.slug]"
                   queryParamsHandling="merge"
-                  class="flex items-center gap-3 p-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
-                  [class.bg-red-50]="category()?.slug === item.slug"
+                  class="flex cursor-pointer items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-gray"
+                  [class.bg-card-pink]="category()?.slug === item.slug"
                   (click)="closeFilters()"
                 >
                   <input
                     type="radio"
                     name="catalog-category"
-                    class="h-4 w-4 accent-red-600 pointer-events-none"
+                    class="h-4 w-4 accent-primary pointer-events-none"
                     [checked]="category()?.slug === item.slug"
                     tabindex="-1"
                   />
-                  <span
-                    class="text-sm text-gray-700"
-                    [class.font-semibold]="category()?.slug === item.slug"
-                    [class.text-gray-900]="category()?.slug === item.slug"
-                  >
+                  <span class="text-sm text-text" [class.font-semibold]="category()?.slug === item.slug">
                     {{ item.name | categoryLabel: item.nameAr }}
                   </span>
                 </label>
@@ -136,32 +142,71 @@
             </div>
           </nav>
 
-          <hr class="border-gray-100" />
+          <hr class="border-border" />
 
           <div>
-            <p class="mb-2 text-sm font-semibold text-gray-900">{{ 'SHOP.OFFERS' | translate }}</p>
-            <label class="flex items-center gap-3 p-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors" [class.bg-red-50]="saleOnly()">
+            <p class="mb-2 text-sm font-semibold text-text">{{ 'SHOP.OFFERS' | translate }}</p>
+            <label class="flex cursor-pointer items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-gray" [class.bg-card-pink]="saleOnly()">
               <input
                 type="checkbox"
-                class="h-4 w-4 accent-red-600"
+                class="h-4 w-4 accent-primary"
                 [checked]="saleOnly()"
                 (change)="toggleSale($any($event.target).checked)"
               />
-              <span class="text-sm text-gray-700" [class.font-semibold]="saleOnly()" [class.text-gray-900]="saleOnly()">{{ 'SHOP.SALE_ONLY' | translate }}</span>
+              <span class="text-sm text-text" [class.font-semibold]="saleOnly()">{{ 'SHOP.SALE_ONLY' | translate }}</span>
             </label>
           </div>
         </div>
       </div>
     </aside>
 
-    @if (products().length === 0) {
-      <p class="text-sm text-black/50">{{ 'SHOP.EMPTY' | translate }}</p>
-    } @else {
-      <div class="grid flex-1 grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-3">
-        @for (product of products(); track product.id) {
-          <app-product-card [product]="product" />
-        }
+    <div class="min-w-0 flex-1">
+      <div class="mb-4 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border"
+          [class.bg-secondary]="viewMode() === 'card'"
+          [class.text-white]="viewMode() === 'card'"
+          [class.text-text]="viewMode() !== 'card'"
+          [attr.aria-label]="'SHOP.GRID' | translate"
+          (click)="setViewMode('card')"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true">
+            <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border"
+          [class.bg-secondary]="viewMode() === 'list'"
+          [class.text-white]="viewMode() === 'list'"
+          [class.text-text]="viewMode() !== 'list'"
+          [attr.aria-label]="'SHOP.LIST' | translate"
+          (click)="setViewMode('list')"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true">
+            <path d="M3 5h18v2H3V5zm0 6h18v2H3v-2zm0 6h18v2H3v-2z" />
+          </svg>
+        </button>
       </div>
-    }
+
+      @if (loading()) {
+        <p class="text-sm text-text-sub">{{ 'SHOP.LOADING' | translate }}</p>
+      } @else if (products().length === 0) {
+        <p class="text-sm text-text-sub">{{ 'SHOP.EMPTY' | translate }}</p>
+      } @else if (viewMode() === 'list') {
+        <div class="flex flex-col gap-4">
+          @for (product of products(); track product.id) {
+            <app-product-card [product]="product" variant="list" />
+          }
+        </div>
+      } @else {
+        <div class="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-3">
+          @for (product of products(); track product.id) {
+            <app-product-card [product]="product" variant="card" />
+          }
+        </div>
+      }
+    </div>
   </div>
 }

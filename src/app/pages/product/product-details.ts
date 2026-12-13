@@ -7,10 +7,12 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
 import { CartService } from '../../cart/cart.service';
+import { PackingService } from '../../ui/packing.service';
 import { CatalogService, ProductDetail } from '../../catalog/catalog.service';
 import { ProductLabelPipe, TokenLabelPipe } from '../../i18n/localize';
 import { Review, ReviewsService } from '../../reviews/reviews.service';
 import { ToastService } from '../../ui/toast.service';
+import { WishlistService } from '../../wishlist/wishlist.service';
 
 @Component({
   selector: 'app-product-details',
@@ -28,9 +30,11 @@ import { ToastService } from '../../ui/toast.service';
 export class ProductDetailsComponent {
   private readonly catalog = inject(CatalogService);
   private readonly cart = inject(CartService);
+  private readonly packing = inject(PackingService);
   private readonly reviewsApi = inject(ReviewsService);
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);
+  private readonly wishlist = inject(WishlistService);
   private readonly route = inject(ActivatedRoute);
 
   readonly activeIndex = signal(0);
@@ -64,7 +68,35 @@ export class ProductDetailsComponent {
 
   readonly stars = [1, 2, 3, 4, 5] as const;
   readonly breakdownStars = [5, 4, 3, 2, 1] as const;
+  readonly detailTab = signal<'description' | 'reviews'>('description');
+  readonly openPanel = signal<'benefits' | 'details' | 'more' | null>('benefits');
+  readonly thumbStart = signal(0);
   private readonly pageSize = 10;
+  private readonly visibleThumbCount = 4;
+
+  readonly categorySlug = computed(() => {
+    const name = this.product()?.category?.trim().toLowerCase();
+    if (!name) {
+      return null;
+    }
+    const match = this.catalog.categories().find(
+      (category) =>
+        category.name.trim().toLowerCase() === name ||
+        category.slug.trim().toLowerCase() === name,
+    );
+    return match?.slug ?? null;
+  });
+
+  readonly favorite = computed(() => {
+    const id = this.product()?.id;
+    this.wishlist.wishlistIds();
+    return !!id && this.wishlist.isFavorite(id);
+  });
+
+  readonly visibleThumbs = computed(() => {
+    const images = this.product()?.images ?? [];
+    return images.slice(this.thumbStart(), this.thumbStart() + this.visibleThumbCount);
+  });
 
   private readonly productId = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('id'))),
@@ -177,6 +209,8 @@ export class ProductDetailsComponent {
         next: (detail) => {
           this.product.set(detail);
           this.activeIndex.set(0);
+          this.thumbStart.set(0);
+          this.detailTab.set('description');
           this.quantity.set(1);
           this.added.set(false);
           this.selected.set(this.defaultSelection(detail));
@@ -191,6 +225,46 @@ export class ProductDetailsComponent {
         },
       });
     });
+  }
+
+  isColorGroup(name: string): boolean {
+    return name.toLowerCase().includes('color');
+  }
+
+  toggleFavorite(): void {
+    const id = this.product()?.id;
+    if (id) {
+      this.wishlist.toggleFavorite(id);
+    }
+  }
+
+  async shareProduct(): Promise<void> {
+    const current = this.product();
+    const url = window.location.href;
+    if (navigator.share && current) {
+      try {
+        await navigator.share({ title: current.name, url });
+        return;
+      } catch {
+        return;
+      }
+    }
+    await navigator.clipboard?.writeText(url);
+    this.toast.showMessage(this.translate.instant('PRODUCT.LINK_COPIED'));
+  }
+
+  showTab(tab: 'description' | 'reviews'): void {
+    this.detailTab.set(tab);
+  }
+
+  togglePanel(panel: 'benefits' | 'details' | 'more'): void {
+    this.openPanel.update((current) => (current === panel ? null : panel));
+  }
+
+  scrollThumbs(direction: -1 | 1): void {
+    const total = this.product()?.images.length ?? 0;
+    const maxStart = Math.max(0, total - this.visibleThumbCount);
+    this.thumbStart.update((start) => Math.min(maxStart, Math.max(0, start + direction)));
   }
 
   selectImage(index: number): void {
@@ -225,24 +299,31 @@ export class ProductDetailsComponent {
       current.combinations[0] ??
       null;
     const combinationId = combination?.id ?? null;
+    const image = current.images[this.activeIndex()] ?? current.images[0] ?? current.image;
+    const source = document.querySelector('.product-hero-image');
+    const from = source?.getBoundingClientRect() ?? null;
     this.cart
       .addToCart({
         productId: current.id,
         combinationId,
         quantity: this.quantity(),
         name: current.name,
-        image: current.images[0] ?? current.image,
+        image,
         price: this.displayPrice(),
         variant: combination?.label || 'One size',
       })
       .subscribe({
-        next: () => this.added.set(true),
+        next: () => {
+          this.added.set(true);
+          this.packing.pack(image, from);
+        },
       });
   }
 
   scrollToReviews(event: Event): void {
     event.preventDefault();
-    document.getElementById('reviews-section')?.scrollIntoView({
+    this.detailTab.set('reviews');
+    document.getElementById('product-info')?.scrollIntoView({
       behavior: 'smooth',
       block: 'start',
     });

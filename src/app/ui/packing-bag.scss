@@ -1,0 +1,102 @@
+:host {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 1.25rem;
+  z-index: 120;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  :host {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.packing-bag {
+  position: relative;
+  z-index: 2;
+  width: clamp(8.75rem, 14vw, 11rem);
+  transform: translateY(115%);
+  filter: drop-shadow(0 16px 28px rgb(0 0 0 / 0.16));
+  transform-origin: center bottom;
+}
+
+@media (max-width: 767px) {
+  .packing-bag {
+    width: clamp(6.25rem, 26vw, 7.5rem);
+  }
+}
+
+.packing-bag-lid {
+  position: relative;
+  transform-origin: center 28%;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.packing-bag.is-open .packing-bag-lid {
+  transform: perspective(280px) rotateX(-18deg) scaleX(1.14);
+}
+
+.packing-bag-shape {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.packing-mouth {
+  position: absolute;
+  z-index: 3;
+  left: 22%;
+  top: 23%;
+  width: 56%;
+  height: 4.2%;
+  border-radius: 50%;
+  background: #6d0836;
+  transform-origin: center;
+  transform: scaleY(0.35);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.packing-bag.is-open .packing-mouth {
+  transform: scale(1.28, 2.4);
+}
+
+.packing-handle {
+  position: absolute;
+  z-index: 1;
+  height: auto;
+  transform-origin: center bottom;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.packing-handle-left {
+  left: 28.718%;
+  top: 0;
+  width: 25.641%;
+}
+
+.packing-handle-right {
+  left: 54.359%;
+  top: 3.115%;
+  width: 20.513%;
+}
+
+.packing-bag.is-open .packing-handle-left {
+  transform: translate(-8px, -4px) rotate(-32deg);
+}
+
+.packing-bag.is-open .packing-handle-right {
+  transform: translate(8px, -4px) rotate(32deg);
+}
+
+.packing-flyer {
+  position: fixed;
+  z-index: 1;
+  object-fit: contain;
+  pointer-events: none;
+  transform-origin: center center;
+}

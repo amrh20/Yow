@@ -5,9 +5,13 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { LoginComponent } from '../auth/login/login';
 import { CustomerAuthService } from '../auth/customer-auth.service';
+import { CartService } from '../cart/cart.service';
+import { PackingService } from '../ui/packing.service';
 import { ProductLabelPipe } from '../i18n/localize';
 import { WishlistService } from '../wishlist/wishlist.service';
 import { Product, VariantGroup } from './catalog.service';
+
+export type ProductCardVariant = 'card' | 'small' | 'list';
 
 @Component({
   selector: 'app-product-card',
@@ -18,8 +22,11 @@ export class ProductCardComponent {
   private readonly translate = inject(TranslateService);
   private readonly auth = inject(CustomerAuthService);
   private readonly wishlist = inject(WishlistService);
+  private readonly cart = inject(CartService);
+  private readonly packing = inject(PackingService);
 
   readonly product = input.required<Product>();
+  readonly variant = input<ProductCardVariant>('card');
   readonly authDialogOpen = signal(false);
   private pendingFavoriteId: string | null = null;
 
@@ -49,6 +56,25 @@ export class ProductCardComponent {
     this.authDialogOpen.set(false);
     this.pendingFavoriteId = null;
     this.wishlist.toggleFavorite(productId);
+  }
+
+  onAddToCart(event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
+    const product = this.product();
+    const image = (event.currentTarget as HTMLElement).closest('article')?.querySelector('img');
+    const from = image?.getBoundingClientRect() ?? null;
+    this.cart
+      .addToCart({
+        productId: product.id,
+        combinationId: product.defaultCombinationId ?? null,
+        name: product.name,
+        image: product.image,
+        price: product.finalPrice,
+        quantity: 1,
+        variant: '',
+      })
+      .subscribe(() => this.packing.pack(product.image, from));
   }
 
   get variantBadgeLabel(): string {
@@ -99,5 +125,24 @@ export class ProductCardComponent {
       return 1;
     }
     return diff;
+  }
+
+  readonly starSlots = [1, 2, 3, 4, 5] as const;
+
+  /** 0–100 fill for a given star index (supports halves like 3.5). */
+  starFillPercent(star: number): number {
+    const rating = this.product().averageRating ?? 0;
+    const fill = rating - (star - 1);
+    if (fill >= 1) {
+      return 100;
+    }
+    if (fill <= 0) {
+      return 0;
+    }
+    return Math.round(fill * 100);
+  }
+
+  get reviewsLabelCount(): number {
+    return this.product().commentsCount || this.product().reviewsCount || 0;
   }
 }

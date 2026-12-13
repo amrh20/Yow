@@ -4,7 +4,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { ToastService } from '../ui/toast.service';
 
 export interface CartLine {
   key: string;
@@ -48,7 +47,6 @@ const COUPON_KEY = 'yow_cart_coupon';
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private readonly http = inject(HttpClient);
-  private readonly toast = inject(ToastService);
   private readonly itemsSubject = new BehaviorSubject<CartLine[]>(this.loadFromStorage());
   private readonly couponSubject = new BehaviorSubject<AppliedCoupon | null>(this.loadCoupon());
 
@@ -104,11 +102,6 @@ export class CartService {
     }
 
     this.persist(items);
-    this.toast.show({
-      productId: params.productId,
-      name: params.name,
-      image: params.image,
-    });
     return of(undefined);
   }
 

@@ -4,12 +4,40 @@
 
 :root {
   /* Space-separated RGB so Tailwind opacity utilities can compose. */
-  --color-primary: 229 9 20; /* #E50914 */
-  --color-black: 10 10 10;
-  --color-surface: 250 250 250;
+  /* Main */
+  --color-primary: 206 12 78; /* #CE0C4E */
+  --color-secondary: 72 62 97; /* #483E61 */
+  --color-accent: 253 218 71; /* #FDDA47 */
+  --color-black: 4 4 4; /* #040404 Thick Black */
+  --color-black-mid: 11 11 11; /* #0B0B0B */
+  --color-black-soft: 27 27 27; /* #1B1B1B */
   --color-white: 255 255 255;
+  --color-surface: 253 253 253; /* #FDFDFD Background */
+  --color-surface-soft: 255 248 239; /* #FFF8EF Figma header background */
+  --color-surface-gray: 245 246 248; /* #F5F6F8 Gray Background */
+  --color-border: 233 233 233; /* #E9E9E9 */
+  --color-muted: 95 95 95; /* #5F5F5F Medium */
+  --color-light: 214 214 214; /* #D6D6D6 */
+  --color-text: 62 62 62; /* #3E3E3E Text */
+  --color-text-sub: 154 154 154; /* #9A9A9A Subtext */
+  --color-text-body: 41 41 41; /* #292929 Paragraph */
+  --color-success: 87 175 65; /* #57AF41 */
+  --color-error: 230 52 52; /* #E63434 */
+  --color-warning: 245 163 1; /* #F5A301 */
+  --color-url: 23 125 220; /* #177DDC */
+  /* Card pastels */
+  --color-card-yellow: 255 248 179; /* #FFF8B3 */
+  --color-card-purple: 239 228 254; /* #EFE4FE */
+  --color-card-teal: 208 244 222; /* #D0F4DE */
+  --color-card-orange: 253 235 209; /* #FDEBD1 */
+  --color-card-pink: 255 228 239; /* #FFE4EF */
+  --color-card-blue: 217 246 255; /* #D9F6FF */
 }
 
 body {
   @apply bg-surface font-sans text-black antialiased;
+}
+
+.font-ar {
+  font-family: 'Alexandria', 'Poppins', sans-serif;
 }

@@ -11,6 +11,7 @@ export interface Category {
   name: string;
   nameAr: string;
   image: string;
+  backgroundImage?: string | null;
 }
 
 export interface ProductOption {
@@ -40,6 +41,8 @@ export interface Product {
   hotDealEndDate?: string;
   discountPercentage: number | null;
   image: string;
+  /** Category card background shown behind the product image on storefront cards. */
+  backgroundImage?: string | null;
   images: string[];
   description: string;
   nameAr: string;
@@ -86,6 +89,8 @@ interface StoreCategoryResponse {
   imageUrl?: string | null;
   image?: string | null;
   thumbnail?: string | null;
+  backgroundImage?: string | null;
+  backgroundImageUrl?: string | null;
 }
 
 export interface StoreProductListItem {
@@ -93,6 +98,7 @@ export interface StoreProductListItem {
   name: string;
   thumbnail: string;
   category: string;
+  backgroundImage?: string | null;
   price: number;
   discountValue?: number | null;
   finalPrice: number;
@@ -118,6 +124,7 @@ interface StoreProductDetailResponse {
   id: string;
   name: string;
   category: string;
+  backgroundImage?: string | null;
   price: number;
   discountValue: number | null;
   finalPrice: number;
@@ -166,13 +173,19 @@ export class CatalogService {
   loadCategories(): Observable<Category[]> {
     return this.http.get<StoreCategoryResponse[]>(`${environment.apiUrl}/store/categories`).pipe(
       map((items) =>
-        items.map((item) => ({
-          id: item.id,
-          slug: item.slug,
-          name: item.name,
-          nameAr: item.name,
-          image: resolveAssetUrl(item.imageUrl || item.image || item.thumbnail),
-        })),
+        items.map((item) => {
+          const backgroundImage = resolveAssetUrl(
+            item.backgroundImage || item.backgroundImageUrl,
+          );
+          return {
+            id: item.id,
+            slug: item.slug,
+            name: item.name,
+            nameAr: item.name,
+            image: resolveAssetUrl(item.imageUrl || item.image || item.thumbnail),
+            backgroundImage: backgroundImage || null,
+          };
+        }),
       ),
       tap((items) => this.categoriesSignal.set(items)),
     );
@@ -256,6 +269,7 @@ export class CatalogService {
     id: string;
     name: string;
     category: string;
+    backgroundImage?: string | null;
     price: number;
     finalPrice: number;
     thumbnail?: string;
@@ -275,6 +289,7 @@ export class CatalogService {
     const discountPercentage =
       item.discountPercentage ??
       (onSale ? CatalogService.computeDiscountPercentage(basePrice, finalPrice) : null);
+    const backgroundImage = resolveAssetUrl(item.backgroundImage) || null;
 
     return {
       id: item.id,
@@ -295,6 +310,7 @@ export class CatalogService {
       reviewsCount: item.reviewsCount ?? 0,
       commentsCount: item.commentsCount ?? 0,
       image: resolveAssetUrl(item.thumbnail ?? ''),
+      backgroundImage,
       images: [resolveAssetUrl(item.thumbnail ?? '')],
       description: '',
       descriptionAr: '',
@@ -331,6 +347,7 @@ export class CatalogService {
       id: item.id,
       name: item.name,
       category: item.category,
+      backgroundImage: item.backgroundImage,
       price: item.price,
       finalPrice: item.finalPrice,
       thumbnail: thumbnail,

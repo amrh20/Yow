@@ -2,22 +2,37 @@ import { DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { CustomerAuthService } from '../../auth/customer-auth.service';
 import { Banner, BannerSlide, GroupedBanners } from '../../banners/banner.model';
 import { BannersService } from '../../banners/banners.service';
-import { CatalogService, Product } from '../../catalog/catalog.service';
+import { CatalogService, Category, Product } from '../../catalog/catalog.service';
 import { ProductCardComponent } from '../../catalog/product-card';
 import { CategoryLabelPipe } from '../../i18n/localize';
 import { ActiveOrder, OrderTrackingService } from '../../orders/order-tracking.service';
 
 const HERO_AUTOPLAY_MS = 5000;
-const MID_AUTOPLAY_MS = 4000;
+const CATEGORY_PASTELS = [
+  'bg-card-yellow',
+  'bg-card-purple',
+  'bg-card-teal',
+  'bg-card-orange',
+  'bg-card-pink',
+  'bg-card-blue',
+] as const;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TranslatePipe, CategoryLabelPipe, ProductCardComponent, DecimalPipe],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    CategoryLabelPipe,
+    ProductCardComponent,
+    DecimalPipe,
+    FormsModule,
+  ],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
@@ -31,6 +46,7 @@ export class HomeComponent {
 
   readonly categories = this.catalog.categories;
   readonly promotionalProducts = signal<Product[]>([]);
+  readonly recentProducts = signal<Product[]>([]);
   readonly activeOrder = signal<ActiveOrder | null>(null);
   readonly authPhone = signal(this.auth.currentUser()?.mobileNumber ?? '');
   readonly banners = signal<GroupedBanners>({
@@ -40,8 +56,8 @@ export class HomeComponent {
     BOTTOM_BANNER: [],
   });
   readonly heroIndex = signal(0);
-  /** Active image index per mid-banner id (for multi-image fade sliders). */
-  readonly midImageIndex = signal<Record<string, number>>({});
+  readonly newsletterEmail = signal('');
+  readonly categoryPastels = CATEGORY_PASTELS;
 
   readonly heroSlides = computed((): BannerSlide[] =>
     this.banners().HERO.flatMap((banner) =>
@@ -53,24 +69,36 @@ export class HomeComponent {
     ),
   );
   readonly midBanners = computed(() => this.banners().MID_BANNER);
+  readonly heroSlots = computed(() => {
+    const slides = this.heroSlides();
+    return {
+      topLeft: slides[0] ?? null,
+      topRight: slides[1] ?? null,
+      bottom: slides[2] ?? null,
+      feature: slides[3] ?? slides[0] ?? null,
+    };
+  });
   private readonly lang = signal(this.translate.getCurrentLang());
-
   private heroAutoplayTimer: ReturnType<typeof setInterval> | null = null;
-  private midAutoplayTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
-    this.destroyRef.onDestroy(() => {
-      this.stopHeroAutoplay();
-      this.stopMidAutoplay();
-    });
+    this.destroyRef.onDestroy(() => this.stopHeroAutoplay());
 
     this.translate.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       this.lang.set(event.lang);
     });
 
-    this.catalog.listProducts({ promotionsOnly: true, limit: 8 }).subscribe({
+    this.catalog.listProducts({ promotionsOnly: true, limit: 4 }).subscribe({
       next: (items) => this.promotionalProducts.set(items),
       error: () => this.promotionalProducts.set([]),
+    });
+
+    this.catalog.listProducts({ limit: 6 }).subscribe({
+      next: (items) => {
+        const recent = items.filter((item) => item.isNewProduct).slice(0, 6);
+        this.recentProducts.set(recent.length > 0 ? recent : items.slice(0, 6));
+      },
+      error: () => this.recentProducts.set([]),
     });
 
     if (this.auth.isLoggedIn()) {
@@ -81,9 +109,7 @@ export class HomeComponent {
       next: (grouped) => {
         this.banners.set(grouped);
         this.heroIndex.set(0);
-        this.midImageIndex.set({});
         this.startHeroAutoplay();
-        this.startMidAutoplay();
       },
       error: () => {
         this.banners.set({
@@ -93,7 +119,6 @@ export class HomeComponent {
           BOTTOM_BANNER: [],
         });
         this.stopHeroAutoplay();
-        this.stopMidAutoplay();
       },
     });
   }
@@ -116,44 +141,26 @@ export class HomeComponent {
     this.bannersApi.handleBannerClick(banner);
   }
 
-  midActiveIndex(banner: Banner): number {
-    const total = banner.images.length;
-    if (total <= 0) {
-      return 0;
+  categoryTone(category: Category, index: number): string {
+    if (category.backgroundImage) {
+      return 'bg-cover bg-center bg-no-repeat';
     }
-    return (this.midImageIndex()[banner.id] ?? 0) % total;
+    return CATEGORY_PASTELS[index % CATEGORY_PASTELS.length];
   }
 
-  prevHero(): void {
-    const total = this.heroSlides().length;
-    if (total <= 1) {
-      return;
-    }
-    this.heroIndex.update((index) => (index - 1 + total) % total);
-    this.restartHeroAutoplay();
-  }
-
-  nextHero(): void {
-    const total = this.heroSlides().length;
-    if (total <= 1) {
-      return;
-    }
-    this.heroIndex.update((index) => (index + 1) % total);
-    this.restartHeroAutoplay();
-  }
-
-  goToHero(index: number): void {
-    const total = this.heroSlides().length;
-    if (index < 0 || index >= total) {
-      return;
-    }
-    this.heroIndex.set(index);
-    this.restartHeroAutoplay();
+  categoryBackgroundImage(category: Category): string | null {
+    return category.backgroundImage
+      ? `url(${category.backgroundImage})`
+      : null;
   }
 
   orderRef(order: ActiveOrder): string {
     const id = order._id || order.id || order.orderId || order.orderNumber || '';
     return id === 'undefined' ? '' : id;
+  }
+
+  onNewsletterSubmit(): void {
+    this.newsletterEmail.set('');
   }
 
   private startHeroAutoplay(): void {
@@ -170,42 +177,10 @@ export class HomeComponent {
     }, HERO_AUTOPLAY_MS);
   }
 
-  private restartHeroAutoplay(): void {
-    this.startHeroAutoplay();
-  }
-
   private stopHeroAutoplay(): void {
     if (this.heroAutoplayTimer) {
       clearInterval(this.heroAutoplayTimer);
       this.heroAutoplayTimer = null;
-    }
-  }
-
-  private startMidAutoplay(): void {
-    this.stopMidAutoplay();
-    const multiImage = this.midBanners().some((banner) => banner.images.length > 1);
-    if (!multiImage) {
-      return;
-    }
-    this.midAutoplayTimer = setInterval(() => {
-      this.midImageIndex.update((current) => {
-        const next = { ...current };
-        for (const banner of this.midBanners()) {
-          const total = banner.images.length;
-          if (total <= 1) {
-            continue;
-          }
-          next[banner.id] = ((next[banner.id] ?? 0) + 1) % total;
-        }
-        return next;
-      });
-    }, MID_AUTOPLAY_MS);
-  }
-
-  private stopMidAutoplay(): void {
-    if (this.midAutoplayTimer) {
-      clearInterval(this.midAutoplayTimer);
-      this.midAutoplayTimer = null;
     }
   }
 }

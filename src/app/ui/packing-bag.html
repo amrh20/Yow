@@ -1,0 +1,13 @@
+<div class="packing" aria-hidden="true">
+  <div class="packing-bag" #bag>
+    <div class="packing-bag-lid">
+      <img class="packing-handle packing-handle-left" src="/assets/brand/packing-handle-left.png" alt="" />
+      <img class="packing-handle packing-handle-right" src="/assets/brand/packing-handle-right.png" alt="" />
+      <img class="packing-bag-shape" src="/assets/brand/packing-bag-body.png" alt="" />
+      <span class="packing-mouth"></span>
+    </div>
+  </div>
+  @if (showFlyer()) {
+    <img #flyer class="packing-flyer" [src]="image()" alt="" />
+  }
+</div>

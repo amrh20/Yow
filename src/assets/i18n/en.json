@@ -17,16 +17,26 @@
     "BODY": "We need your location to show available products and deliver faster.",
     "ALLOW": "Allow Location",
     "LATER": "Not Now",
-    "DELIVER": "Deliver to"
+    "DELIVER": "Deliver to",
+    "PLACEHOLDER": "Location name"
   },
   "LAYOUT": {
     "MENU": "Open menu",
     "SEARCH": "Search",
+    "SEARCH_ANYTHING": "Search anything",
+    "ALL_CATEGORIES": "All categories",
     "ACCOUNT": "Account",
     "WISHLIST": "Wishlist",
     "CART": "Cart",
     "TAGLINE": "Considered goods, simply presented.",
+    "ADDRESS": "Cricklewood, London NW2 6QG, UK",
+    "BACK_TO_TOP": "Back to top",
     "RIGHTS": "All rights reserved."
+  },
+  "FOOTER": {
+    "SHOP": "Shop",
+    "ABOUT": "About",
+    "HELP": "Help"
   },
   "WISHLIST": {
     "TITLE": "Wishlist",
@@ -45,9 +55,19 @@
     "TITLE": "Quiet pieces, made to last.",
     "BODY": "Apparel, home, and the small things you reach for every day.",
     "CTA": "Shop the edit",
-    "SPECIAL_OFFERS": "Special Offers",
+    "SPECIAL_OFFERS": "SPECIAL DEALS. GREAT SAVINGS!",
+    "SPECIAL_OFFERS_LEAD": "SPECIAL DEALS. ",
+    "SPECIAL_OFFERS_ACCENT": "GREAT SAVINGS!",
+    "RECENTLY_ADDED": "RECENTLY ADDED PRODUCTS",
+    "SHOP_BY_CATEGORY": "SHOP BY CATEGORY",
     "CATEGORIES": "Categories",
-    "VIEW_ALL": "View all"
+    "VIEW_ALL": "View all",
+    "VIEW_ALL_OFFERS": "View All Offers",
+    "NEWSLETTER_TITLE": "Yes!",
+    "NEWSLETTER_BODY": "Send me exclusive offers, unique gift ideas, and personalized tips for shopping on YOW.",
+    "NEWSLETTER_PLACEHOLDER": "Drop your Email",
+    "NEWSLETTER_SUBSCRIBE": "Subscribe",
+    "QUANTA": "YOW, Subsidiary of QUANTA VALUE for Investment and E-commerce."
   },
   "SHOP": {
     "NOT_FOUND": "Category not found",
@@ -65,7 +85,10 @@
     "PRICE_DESC": "Price, high to low",
     "SALE_ONLY": "Sale only",
     "EMPTY": "Nothing matches this filter.",
-    "LOADING": "Loading products…"
+    "LOADING": "Loading products…",
+    "GRID": "Grid view",
+    "LIST": "List view",
+    "BREADCRUMB_HOME": "Home"
   },
   "PRODUCT": {
     "NOT_FOUND": "Product not found",
@@ -82,12 +105,23 @@
     "ADD": "Add to Cart",
     "STYLES": "{{count}} Styles",
     "OUT_OF_STOCK": "Out of Stock",
+    "IN_STOCK": "In stock",
     "ADDED": "Added to cart",
     "DECREASE": "Decrease quantity",
-    "INCREASE": "Increase quantity"
+    "INCREASE": "Increase quantity",
+    "CHOOSE_COLOR": "Choose a color",
+    "CHOOSE_OPTION": "Choose a {{name}}",
+    "DESCRIPTION": "Product Description",
+    "BENEFITS": "Benefits",
+    "DETAILS": "Product Details",
+    "MORE": "More Details",
+    "SHARE": "Share",
+    "LINK_COPIED": "Link copied"
   },
   "REVIEWS": {
     "TITLE": "Ratings & Reviews",
+    "SHORT": "Reviews",
+    "COUNT_LABEL": "({{count}}) Reviews",
     "RATE_PRODUCT": "Rate product",
     "WRITE": "Write a Review",
     "LIST": "Customer Reviews",

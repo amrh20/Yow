@@ -17,16 +17,26 @@
     "BODY": "محتاجين نعرف موقعك الحالي عشان نعرضلك المنتجات المتاحة ونوصل طلبك بأسرع وقت.",
     "ALLOW": "اسمح بالموقع",
     "LATER": "مش دلوقتي",
-    "DELIVER": "التوصيل إلى"
+    "DELIVER": "التوصيل إلى",
+    "PLACEHOLDER": "اسم الموقع"
   },
   "LAYOUT": {
     "MENU": "فتح القائمة",
     "SEARCH": "بحث",
+    "SEARCH_ANYTHING": "ابحث عن أي شيء",
+    "ALL_CATEGORIES": "كل التصنيفات",
     "ACCOUNT": "الحساب",
     "WISHLIST": "المفضلة",
     "CART": "السلة",
     "TAGLINE": "مختارات هادية، معروضة ببساطة.",
+    "ADDRESS": "كريكولوود، لندن NW2 6QG، المملكة المتحدة",
+    "BACK_TO_TOP": "العودة للأعلى",
     "RIGHTS": "جميع الحقوق محفوظة."
+  },
+  "FOOTER": {
+    "SHOP": "تسوق",
+    "ABOUT": "عنّا",
+    "HELP": "المساعدة"
   },
   "WISHLIST": {
     "TITLE": "المفضلة",
@@ -45,9 +55,19 @@
     "TITLE": "قطع هادية، مصنوعة لتدوم.",
     "BODY": "ملابس، ومستلزمات البيت، والأشياء الصغيرة التي تصل إليها كل يوم.",
     "CTA": "تسوّق التشكيلة",
-    "SPECIAL_OFFERS": "العروض الخاصة",
+    "SPECIAL_OFFERS": "عروض خاصة. توفير كبير!",
+    "SPECIAL_OFFERS_LEAD": "عروض خاصة. ",
+    "SPECIAL_OFFERS_ACCENT": "توفير كبير!",
+    "RECENTLY_ADDED": "أحدث المنتجات",
+    "SHOP_BY_CATEGORY": "تسوّق حسب التصنيف",
     "CATEGORIES": "التصنيفات",
-    "VIEW_ALL": "عرض الكل"
+    "VIEW_ALL": "عرض الكل",
+    "VIEW_ALL_OFFERS": "عرض كل العروض",
+    "NEWSLETTER_TITLE": "نعم!",
+    "NEWSLETTER_BODY": "أرسل لي عروض حصرية وأفكار هدايا ونصائح شخصية للتسوق على YOW.",
+    "NEWSLETTER_PLACEHOLDER": "أدخل بريدك الإلكتروني",
+    "NEWSLETTER_SUBSCRIBE": "اشترك",
+    "QUANTA": "YOW، شركة تابعة لـ QUANTA VALUE للاستثمار والتجارة الإلكترونية."
   },
   "SHOP": {
     "NOT_FOUND": "التصنيف غير موجود",
@@ -65,7 +85,10 @@
     "PRICE_DESC": "السعر من الأعلى",
     "SALE_ONLY": "التخفيضات فقط",
     "EMPTY": "لا يوجد ما يطابق هذا التصفية.",
-    "LOADING": "جاري تحميل المنتجات…"
+    "LOADING": "جاري تحميل المنتجات…",
+    "GRID": "عرض الشبكة",
+    "LIST": "عرض القائمة",
+    "BREADCRUMB_HOME": "الرئيسية"
   },
   "PRODUCT": {
     "NOT_FOUND": "المنتج غير موجود",
@@ -82,12 +105,23 @@
     "ADD": "أضف إلى السلة",
     "STYLES": "{{count}} أشكال",
     "OUT_OF_STOCK": "نفذت الكمية",
+    "IN_STOCK": "متوفر",
     "ADDED": "تمت الإضافة",
     "DECREASE": "تقليل الكمية",
-    "INCREASE": "زيادة الكمية"
+    "INCREASE": "زيادة الكمية",
+    "CHOOSE_COLOR": "اختر اللون",
+    "CHOOSE_OPTION": "اختر {{name}}",
+    "DESCRIPTION": "وصف المنتج",
+    "BENEFITS": "المميزات",
+    "DETAILS": "تفاصيل المنتج",
+    "MORE": "مزيد من التفاصيل",
+    "SHARE": "مشاركة",
+    "LINK_COPIED": "تم نسخ الرابط"
   },
   "REVIEWS": {
     "TITLE": "التقييمات والمراجعات",
+    "SHORT": "تقييم",
+    "COUNT_LABEL": "({{count}}) تقييم",
     "RATE_PRODUCT": "تقييم المنتج",
     "WRITE": "اكتب مراجعة",
     "LIST": "مراجعات العملاء",

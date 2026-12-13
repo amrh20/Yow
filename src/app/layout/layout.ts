@@ -4,16 +4,27 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { CustomerAuthService } from '../auth/customer-auth.service';
 import { CartService } from '../cart/cart.service';
+import { CatalogService } from '../catalog/catalog.service';
+import { CategoryLabelPipe } from '../i18n/localize';
 import { LocationPromptComponent } from '../location/location-prompt';
 import { LocationService } from '../location/location.service';
 import { CustomerProfileService } from '../profile/customer-profile.service';
-import { CatalogService } from '../catalog/catalog.service';
+import { PackingBagComponent } from '../ui/packing-bag';
 import { ToastComponent } from '../ui/toast';
 import { WishlistService } from '../wishlist/wishlist.service';
 
 @Component({
   selector: 'app-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslatePipe, ToastComponent, LocationPromptComponent],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    TranslatePipe,
+    ToastComponent,
+    PackingBagComponent,
+    LocationPromptComponent,
+    CategoryLabelPipe,
+  ],
   templateUrl: './layout.html',
   styleUrl: './layout.scss',
 })
@@ -48,12 +59,8 @@ export class LayoutComponent implements OnInit {
   readonly wishlistCount = this.wishlist.count;
   readonly showLocationPrompt = this.location.showPrompt;
   readonly deliveryAddress = this.location.location;
+  readonly categories = this.catalog.categories;
   readonly year = new Date().getFullYear();
-
-  readonly nav = [
-    { path: '/', labelKey: 'NAV.HOME', exact: true },
-    { path: '/shop', labelKey: 'NAV.CATEGORIES', exact: false },
-  ] as const;
 
   constructor() {
     this.translate.setFallbackLang('en');
@@ -99,5 +106,13 @@ export class LayoutComponent implements OnInit {
 
   onSearchInput(value: string): void {
     this.searchQuery.set(value);
+  }
+
+  scrollTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  openLocationPicker(): void {
+    this.location.askForLocation();
   }
 }
