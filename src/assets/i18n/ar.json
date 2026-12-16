@@ -18,7 +18,10 @@
     "ALLOW": "اسمح بالموقع",
     "LATER": "مش دلوقتي",
     "DELIVER": "التوصيل إلى",
-    "PLACEHOLDER": "اسم الموقع"
+    "PLACEHOLDER": "اسم الموقع",
+    "ADDRESSES_TITLE": "عناوين التوصيل",
+    "CURRENT_ADDRESS": "اختار عنوان",
+    "LOADING_ADDRESSES": "جاري تحميل العناوين…"
   },
   "LAYOUT": {
     "MENU": "فتح القائمة",

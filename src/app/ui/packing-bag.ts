@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostBinding, effect, inject, signal, viewChild } from '@angular/core';
 
 import { PackingPlay, PackingService } from './packing.service';
 
@@ -9,6 +9,8 @@ const OPEN_MS = 120;
 const SINK_MS = 780;
 const HOLD_MS = 3000;
 const TO_CART_MS = 440;
+const HIDDEN_Y = 'translateY(calc(100% + 2.5rem))';
+const HIDDEN_Y_MOBILE = 'translateY(calc(100% + 6.5rem))';
 
 @Component({
   selector: 'app-packing-bag',
@@ -25,6 +27,9 @@ export class PackingBagComponent {
   readonly image = signal('');
   readonly showFlyer = signal(false);
 
+  @HostBinding('class.is-playing')
+  playing = false;
+
   constructor() {
     effect(() => {
       const play = this.packing.play();
@@ -37,6 +42,7 @@ export class PackingBagComponent {
 
   private start(play: PackingPlay): void {
     this.cancel();
+    this.playing = true;
     this.image.set(play.image);
     this.showFlyer.set(!!play.image);
     this.later(() => this.animate(play), 32);
@@ -53,7 +59,7 @@ export class PackingBagComponent {
     this.animations.push(
       bag.animate(
         [
-          { transform: 'translateY(115%)' },
+          { transform: this.hiddenTransform() },
           { transform: 'translateY(-8px)', offset: 0.72 },
           { transform: 'translateY(0)' },
         ],
@@ -167,6 +173,7 @@ export class PackingBagComponent {
     }
     const icon = this.cartIcon();
     if (!icon) {
+      this.sinkAway(bag, id);
       return;
     }
 
@@ -204,8 +211,35 @@ export class PackingBagComponent {
           ],
           { duration: 280, easing: 'ease-out' },
         );
+        this.finish(id);
       })
-      .catch(() => undefined);
+      .catch(() => this.finish(id));
+  }
+
+  private sinkAway(bag: HTMLElement, id: number): void {
+    const hide = bag.animate(
+      [
+        { transform: 'translateY(0)', opacity: 1 },
+        { transform: this.hiddenTransform(), opacity: 0 },
+      ],
+      { duration: 360, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' },
+    );
+    this.animations.push(hide);
+    hide.finished.then(() => this.finish(id)).catch(() => this.finish(id));
+  }
+
+  private finish(id: number): void {
+    if (this.packing.play()?.id !== id) {
+      return;
+    }
+    this.playing = false;
+    this.showFlyer.set(false);
+    this.packing.clear();
+    this.cancel();
+  }
+
+  private hiddenTransform(): string {
+    return window.matchMedia('(max-width: 767px)').matches ? HIDDEN_Y_MOBILE : HIDDEN_Y;
   }
 
   private cartIcon(): HTMLElement | null {

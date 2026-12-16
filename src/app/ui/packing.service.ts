@@ -24,4 +24,8 @@ export class PackingService {
       },
     });
   }
+
+  clear(): void {
+    this.play.set(null);
+  }
 }

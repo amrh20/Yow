@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -10,16 +10,31 @@ import { CustomerOrderSummary, OrderTrackingService } from '../orders/order-trac
 import { WishlistService } from '../wishlist/wishlist.service';
 import { AddressListComponent } from './address-list';
 import { LogoLoaderComponent } from '../ui/logo-loader';
+import { PaginationComponent } from '../shared/pagination';
+import { DeliveryAddressService } from '../location/delivery-address.service';
 import { CustomerProfileService } from './customer-profile.service';
+
+const ORDERS_PAGE_SIZE = 5;
 
 @Component({
   selector: 'app-profile',
-  imports: [RouterLink, AddressListComponent, TranslatePipe, DatePipe, DecimalPipe, NgClass, PageShellComponent, LogoLoaderComponent],
+  imports: [
+    RouterLink,
+    AddressListComponent,
+    TranslatePipe,
+    DatePipe,
+    DecimalPipe,
+    NgClass,
+    PageShellComponent,
+    LogoLoaderComponent,
+    PaginationComponent,
+  ],
   templateUrl: './profile.html',
 })
 export class ProfileComponent implements OnInit {
   private readonly auth = inject(CustomerAuthService);
   private readonly profile = inject(CustomerProfileService);
+  private readonly delivery = inject(DeliveryAddressService);
   private readonly cart = inject(CartService);
   private readonly wishlist = inject(WishlistService);
   private readonly ordersApi = inject(OrderTrackingService);
@@ -31,6 +46,17 @@ export class ProfileComponent implements OnInit {
   readonly orders = signal<CustomerOrderSummary[]>([]);
   readonly ordersLoading = signal(false);
   readonly ordersError = signal(false);
+  readonly ordersPage = signal(1);
+  readonly ordersPageSize = ORDERS_PAGE_SIZE;
+
+  readonly ordersTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.orders().length / this.ordersPageSize)),
+  );
+
+  readonly pagedOrders = computed(() => {
+    const start = (this.ordersPage() - 1) * this.ordersPageSize;
+    return this.orders().slice(start, start + this.ordersPageSize);
+  });
 
   ngOnInit(): void {
     if (this.auth.isLoggedIn()) {
@@ -50,6 +76,11 @@ export class ProfileComponent implements OnInit {
 
   showTab(tab: 'details' | 'orders'): void {
     this.activeTab = tab;
+  }
+
+  setOrdersPage(page: number): void {
+    const next = Math.min(Math.max(1, page), this.ordersTotalPages());
+    this.ordersPage.set(next);
   }
 
   getStatusClass(status: string): string {
@@ -79,10 +110,12 @@ export class ProfileComponent implements OnInit {
     this.ordersApi.listMine().subscribe({
       next: (orders) => {
         this.orders.set(orders);
+        this.ordersPage.set(1);
         this.ordersLoading.set(false);
       },
       error: () => {
         this.orders.set([]);
+        this.ordersPage.set(1);
         this.ordersLoading.set(false);
         this.ordersError.set(true);
       },
@@ -91,6 +124,7 @@ export class ProfileComponent implements OnInit {
 
   logout(): void {
     this.profile.clear();
+    this.delivery.clear();
     this.cart.clear();
     this.wishlist.clear();
     this.auth.logout();

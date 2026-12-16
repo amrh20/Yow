@@ -1,0 +1,92 @@
+<div
+  class="fixed inset-0 z-[200] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="'LOCATION.ADDRESSES_TITLE' | translate"
+  (click)="dismiss()"
+>
+  <div
+    class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-xl sm:rounded-2xl"
+    [style.height]="formOpen() ? '90vh' : null"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-4">
+      <h2 class="text-lg font-semibold text-secondary">{{ 'LOCATION.ADDRESSES_TITLE' | translate }}</h2>
+      <button
+        type="button"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-full text-text-sub transition hover:bg-surface-gray hover:text-text"
+        [attr.aria-label]="'PROFILE.CANCEL' | translate"
+        (click)="dismiss()"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="h-5 w-5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    @if (loading()) {
+      <div class="px-5 py-8">
+        <p class="text-center text-sm text-text-sub">{{ 'LOCATION.LOADING_ADDRESSES' | translate }}</p>
+      </div>
+    } @else if (formOpen()) {
+      <div class="flex min-h-0 flex-1 flex-col px-5 pt-4 pb-4">
+        <h3 class="mb-4 shrink-0 text-sm font-semibold text-secondary">{{ 'PROFILE.NEW_ADDRESS' | translate }}</h3>
+        <app-address-form (saved)="onSaved()" (cancelled)="closeForm()" />
+      </div>
+    } @else {
+      <div class="overflow-y-auto px-5 py-4">
+        @if (addresses().length === 0) {
+          <p class="mb-4 text-sm text-text-sub">{{ 'PROFILE.EMPTY' | translate }}</p>
+        } @else {
+          <p class="mb-3 text-sm font-semibold text-secondary">{{ 'LOCATION.CURRENT_ADDRESS' | translate }}</p>
+          <ul class="space-y-3">
+            @for (address of addresses(); track address.id) {
+              <li>
+                <button
+                  type="button"
+                  class="flex w-full items-start gap-3 rounded-[20px] border p-4 text-start transition"
+                  [class.border-primary]="selectedId() === address.id"
+                  [class.bg-surface-soft]="selectedId() === address.id"
+                  [class.border-border]="selectedId() !== address.id"
+                  (click)="select(address)"
+                >
+                  <span
+                    class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
+                    [class.border-primary]="selectedId() === address.id"
+                    [class.border-light]="selectedId() !== address.id"
+                  >
+                    @if (selectedId() === address.id) {
+                      <span class="h-2 w-2 rounded-full bg-primary"></span>
+                    }
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="flex flex-wrap items-center gap-2">
+                      <span class="text-sm font-medium text-text">{{ address.mainAddress }}</span>
+                      @if (address.isDefault) {
+                        <span class="rounded-full bg-card-pink px-2 py-0.5 text-[10px] font-semibold uppercase text-primary">
+                          {{ 'PROFILE.DEFAULT' | translate }}
+                        </span>
+                      }
+                    </span>
+                    <span class="mt-1 block text-sm text-text-sub">{{ address.area }}, {{ address.city }}</span>
+                    @if (address.phoneNumber) {
+                      <span class="mt-1 block text-sm text-text-sub">{{ address.phoneNumber }}</span>
+                    }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+
+        <button
+          type="button"
+          class="mt-4 w-full rounded-full border border-dashed border-border px-4 py-3 text-sm font-medium text-secondary transition hover:border-primary hover:text-primary"
+          (click)="startAdd()"
+        >
+          + {{ 'CHECKOUT.ADD_ADDRESS' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+</div>

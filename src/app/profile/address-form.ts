@@ -10,6 +10,7 @@ import { AddressDraft, CustomerAddress, CustomerProfileService } from './custome
   selector: 'app-address-form',
   imports: [ReactiveFormsModule, TranslatePipe, CitySelectComponent],
   templateUrl: './address-form.html',
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
 })
 export class AddressFormComponent {
   private readonly profile = inject(CustomerProfileService);

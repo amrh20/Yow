@@ -6,6 +6,13 @@
   display: flex;
   justify-content: center;
   pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+
+:host.is-playing {
+  visibility: visible;
+  opacity: 1;
 }
 
 @media (max-width: 767px) {
@@ -18,7 +25,8 @@
   position: relative;
   z-index: 2;
   width: clamp(6.25rem, 10vw, 8rem);
-  transform: translateY(115%);
+  /* Keep fully below the viewport while idle (handles stick above the body). */
+  transform: translateY(calc(100% + 2.5rem));
   filter: drop-shadow(0 16px 28px rgb(0 0 0 / 0.16));
   transform-origin: center bottom;
 }
@@ -26,6 +34,8 @@
 @media (max-width: 767px) {
   .packing-bag {
     width: clamp(4.5rem, 18vw, 5.5rem);
+    /* Clear the bottom nav + host offset so nothing peeks through. */
+    transform: translateY(calc(100% + 6.5rem));
   }
 }
 

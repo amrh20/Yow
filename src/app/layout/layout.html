@@ -26,12 +26,21 @@
         </label>
 
         <div class="ms-auto flex items-center gap-4 md:gap-6">
-          <div class="hidden items-center gap-2 xl:flex">
+          <button
+            type="button"
+            class="inline-flex h-6 w-6 items-center justify-center md:hidden"
+            [attr.aria-label]="'LOCATION.DELIVER' | translate"
+            (click)="openLocationPicker()"
+          >
+            <img src="/assets/icons/header/location.svg" alt="" class="header-icon-lg" width="24" height="24" />
+          </button>
+
+          <div class="hidden items-center gap-2 md:flex">
             <img src="/assets/icons/header/location.svg" alt="" class="header-icon" width="16" height="16" />
             <span class="text-sm leading-6 text-text">{{ 'LOCATION.DELIVER' | translate }}:</span>
             <button
               type="button"
-              class="inline-flex h-8 max-w-[10rem] items-center gap-2 rounded-full bg-surface-gray px-6 py-2 text-xs leading-4 text-text"
+              class="inline-flex h-8 max-w-[10rem] items-center gap-2 rounded-full bg-surface-gray px-6 py-2 text-xs leading-4 text-text lg:max-w-[14rem]"
               (click)="openLocationPicker()"
             >
               <span class="truncate">
@@ -46,7 +55,13 @@
             [attr.aria-label]="'LAYOUT.ACCOUNT' | translate"
             class="hidden h-6 w-6 items-center justify-center md:inline-flex"
           >
-            <img src="/assets/icons/header/profile.svg" alt="" class="header-icon-lg" width="24" height="24" />
+            @if (isLoggedIn) {
+              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold leading-none text-white">
+                {{ userInitials }}
+              </span>
+            } @else {
+              <img src="/assets/icons/header/profile.svg" alt="" class="header-icon-lg" width="24" height="24" />
+            }
           </a>
 
           <button
@@ -241,8 +256,12 @@
     </div>
   </nav>
 
-  @if (showLocationPrompt()) {
+  @if (!isLoggedIn && showLocationPrompt()) {
     <app-location-prompt />
+  }
+
+  @if (showAddressDialog()) {
+    <app-delivery-address-dialog (closed)="closeAddressDialog()" />
   }
 
   <app-toast />

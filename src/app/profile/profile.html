@@ -77,7 +77,8 @@
       } @else if (orders().length === 0) {
         <p class="mt-6 text-sm text-text-sub">{{ 'PROFILE.ORDERS_EMPTY' | translate }}</p>
       } @else {
-        <div class="mt-6 overflow-x-auto rounded-[28px] border border-border bg-white px-5 py-2 shadow-sm">
+        <!-- Desktop table -->
+        <div class="mt-6 hidden overflow-x-auto rounded-[28px] border border-border bg-white px-5 py-2 shadow-sm md:block">
           <table class="w-full text-left text-sm">
             <thead class="text-xs tracking-wide text-text-sub">
               <tr>
@@ -89,7 +90,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (order of orders(); track order.id) {
+              @for (order of pagedOrders(); track order.id) {
                 <tr class="border-t border-border">
                   <td class="py-3 font-medium text-text">{{ order.trackOrderId || order.orderNumber || order.id }}</td>
                   <td class="py-3 text-text">{{ order.createdAt ? (order.createdAt | date: 'mediumDate') : '—' }}</td>
@@ -115,6 +116,65 @@
               }
             </tbody>
           </table>
+        </div>
+
+        <!-- Mobile cards -->
+        <div class="mt-6 space-y-3 md:hidden">
+          @for (order of pagedOrders(); track order.id) {
+            <article class="rounded-2xl border border-border bg-white p-4 shadow-sm">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-text-sub">
+                    {{ 'PROFILE.ORDER_ID' | translate }}
+                  </p>
+                  <p class="mt-1 break-all text-sm font-medium text-text">
+                    {{ order.trackOrderId || order.orderNumber || order.id }}
+                  </p>
+                </div>
+                <span
+                  class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold uppercase"
+                  [ngClass]="getStatusClass(order.status)"
+                >
+                  {{ order.status }}
+                </span>
+              </div>
+
+              <div class="mt-4 grid grid-cols-2 gap-3">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-text-sub">
+                    {{ 'PROFILE.ORDER_DATE' | translate }}
+                  </p>
+                  <p class="mt-1 text-sm text-text">
+                    {{ order.createdAt ? (order.createdAt | date: 'mediumDate') : '—' }}
+                  </p>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-text-sub">
+                    {{ 'PROFILE.ORDER_TOTAL' | translate }}
+                  </p>
+                  <p class="mt-1 text-sm font-medium text-secondary">
+                    EGP {{ (order.total ?? 0) | number: '1.0-0' }}
+                  </p>
+                </div>
+              </div>
+
+              <a
+                [routerLink]="['/track', order.id]"
+                [queryParams]="{ phone: user()?.mobileNumber }"
+                class="mt-4 inline-flex text-sm font-medium text-primary hover:underline"
+              >
+                {{ 'PROFILE.VIEW_DETAILS' | translate }}
+              </a>
+            </article>
+          }
+        </div>
+
+        <div class="mt-6 flex justify-center">
+          <app-pagination
+            [page]="ordersPage()"
+            [totalPages]="ordersTotalPages()"
+            (pageChange)="setOrdersPage($event)"
+          />
         </div>
       }
     }

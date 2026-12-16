@@ -11,6 +11,7 @@ import { CartService } from '../../cart/cart.service';
 import { CheckoutService, GuestCheckoutPayload, UserCheckoutPayload } from '../../cart/checkout.service';
 import { ProductLabelPipe, TokenLabelPipe } from '../../i18n/localize';
 import { attachAddressMap } from '../../location/address-map';
+import { DeliveryAddressService } from '../../location/delivery-address.service';
 import { CustomerAddress, CustomerProfileService } from '../../profile/customer-profile.service';
 import { CitySelectComponent } from '../../shared/city-select';
 import { ToastService } from '../../ui/toast.service';
@@ -26,6 +27,7 @@ export class CheckoutComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(CustomerAuthService);
   private readonly profile = inject(CustomerProfileService);
+  private readonly delivery = inject(DeliveryAddressService);
   private readonly checkout = inject(CheckoutService);
   private readonly toast = inject(ToastService);
 
@@ -81,8 +83,10 @@ export class CheckoutComponent implements OnInit {
       next: (profile) => {
         const addresses = profile.addresses ?? [];
         this.savedAddresses.set(addresses);
-        if (addresses.length > 0) {
-          this.selectedAddressId.set(addresses[0].id);
+        const selected = this.delivery.resolve(addresses);
+        if (selected) {
+          this.selectedAddressId.set(selected.id);
+          this.delivery.select(selected);
           this.showNewAddressForm.set(false);
         } else {
           this.showNewAddressForm.set(true);
@@ -103,6 +107,10 @@ export class CheckoutComponent implements OnInit {
   selectSavedAddress(id: string): void {
     this.selectedAddressId.set(id);
     this.showNewAddressForm.set(false);
+    const address = this.savedAddresses().find((item) => item.id === id);
+    if (address) {
+      this.delivery.select(address);
+    }
   }
 
   placeOrder(): void {

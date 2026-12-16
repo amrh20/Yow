@@ -18,7 +18,10 @@
     "ALLOW": "Allow Location",
     "LATER": "Not Now",
     "DELIVER": "Deliver to",
-    "PLACEHOLDER": "Location name"
+    "PLACEHOLDER": "Location name",
+    "ADDRESSES_TITLE": "Delivery addresses",
+    "CURRENT_ADDRESS": "Choose an address",
+    "LOADING_ADDRESSES": "Loading addresses…"
   },
   "LAYOUT": {
     "MENU": "Open menu",

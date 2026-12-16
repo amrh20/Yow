@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -6,6 +6,8 @@ import { CustomerAuthService } from '../auth/customer-auth.service';
 import { CartService } from '../cart/cart.service';
 import { CatalogService } from '../catalog/catalog.service';
 import { CategoryLabelPipe } from '../i18n/localize';
+import { DeliveryAddressDialogComponent } from '../location/delivery-address-dialog';
+import { DeliveryAddressService } from '../location/delivery-address.service';
 import { LocationPromptComponent } from '../location/location-prompt';
 import { LocationService } from '../location/location.service';
 import { CustomerProfileService } from '../profile/customer-profile.service';
@@ -23,6 +25,7 @@ import { WishlistService } from '../wishlist/wishlist.service';
     ToastComponent,
     PackingBagComponent,
     LocationPromptComponent,
+    DeliveryAddressDialogComponent,
     CategoryLabelPipe,
   ],
   templateUrl: './layout.html',
@@ -36,6 +39,7 @@ export class LayoutComponent implements OnInit {
   private readonly profile = inject(CustomerProfileService);
   private readonly catalog = inject(CatalogService);
   private readonly location = inject(LocationService);
+  private readonly delivery = inject(DeliveryAddressService);
 
   readonly currentUser = this.auth.currentUser;
 
@@ -55,6 +59,7 @@ export class LayoutComponent implements OnInit {
   readonly menuOpen = signal(false);
   readonly searchOpen = signal(false);
   readonly searchQuery = signal('');
+  readonly showAddressDialog = signal(false);
   readonly cartCount = this.cart.count;
   readonly wishlistCount = this.wishlist.count;
   readonly showLocationPrompt = this.location.showPrompt;
@@ -66,6 +71,17 @@ export class LayoutComponent implements OnInit {
     this.translate.setFallbackLang('en');
     const saved = localStorage.getItem('yow-lang');
     this.changeLanguage(saved === 'ar' ? 'ar' : 'en');
+
+    effect(() => {
+      const user = this.auth.currentUser();
+      if (!user) {
+        return;
+      }
+      const addresses = this.profile.addresses();
+      if (addresses.length > 0) {
+        this.delivery.syncFromAddresses(addresses);
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -73,9 +89,12 @@ export class LayoutComponent implements OnInit {
     this.catalog.loadCategories().subscribe();
     this.cart.refresh().subscribe();
     if (this.auth.isLoggedIn()) {
+      this.location.closePrompt();
       this.wishlist.loadWishlist().subscribe();
       this.profile.loadProfile().subscribe({
-        next: (account) => this.auth.applyProfile(account.fullName, account.mobileNumber),
+        next: (account) => {
+          this.auth.applyProfile(account.fullName, account.mobileNumber);
+        },
       });
     }
   }
@@ -113,6 +132,15 @@ export class LayoutComponent implements OnInit {
   }
 
   openLocationPicker(): void {
+    if (this.auth.isLoggedIn()) {
+      this.location.closePrompt();
+      this.showAddressDialog.set(true);
+      return;
+    }
     this.location.openPrompt();
+  }
+
+  closeAddressDialog(): void {
+    this.showAddressDialog.set(false);
   }
 }

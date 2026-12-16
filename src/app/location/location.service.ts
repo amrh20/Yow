@@ -58,6 +58,27 @@ export class LocationService {
     this.forcePrompt.set(true);
   }
 
+  /** Applies a saved delivery address to the header location state. */
+  applyAddress(input: {
+    lat?: number | null;
+    lng?: number | null;
+    label: string;
+  }): void {
+    const label = input.label.trim();
+    const lat = typeof input.lat === 'number' ? input.lat : 0;
+    const lng = typeof input.lng === 'number' ? input.lng : 0;
+    this.patch({
+      location: { lat, lng, addressString: label },
+      permission: 'granted',
+    });
+    this.forcePrompt.set(false);
+    this.saveLocationToStorage();
+  }
+
+  closePrompt(): void {
+    this.forcePrompt.set(false);
+  }
+
   askForLocation(): void {
     if (!navigator.geolocation) {
       this.patch({ permission: 'denied' });
