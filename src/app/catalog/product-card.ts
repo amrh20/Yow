@@ -27,6 +27,7 @@ export class ProductCardComponent {
 
   readonly product = input.required<Product>();
   readonly variant = input<ProductCardVariant>('card');
+  readonly bordered = input(false);
   readonly authDialogOpen = signal(false);
   private pendingFavoriteId: string | null = null;
 

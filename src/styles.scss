@@ -3,35 +3,83 @@
 @tailwind utilities;
 
 :root {
-  /* Space-separated RGB so Tailwind opacity utilities can compose. */
-  /* Main */
-  --color-primary: 206 12 78; /* #CE0C4E */
-  --color-secondary: 72 62 97; /* #483E61 */
-  --color-accent: 253 218 71; /* #FDDA47 */
+  /* Space-separated RGB so Tailwind opacity utilities can compose.
+     Hex values from the Figma color token export. */
+
+  /* —— Main —— */
+  --color-primary: 206 12 78; /* #CE0C4E Primary */
+  --color-secondary: 72 62 97; /* #483E61 Secondary */
+  --color-third: 253 218 71; /* #FDDA47 Third */
+  --color-accent: 253 218 71; /* alias → Third */
+  --color-pink: 255 138 201; /* #FF8AC9 Pink */
+  --color-purple: 107 80 176; /* #6B50B0 Purple */
+  --color-teal: 122 205 166; /* #7ACDA6 Teal */
+  --color-orange: 251 113 35; /* #FB7123 Orange */
+  --color-blue: 0 153 255; /* #0099FF Blue */
+  --color-light: 214 214 214; /* #D6D6D6 Light */
+  --color-medium: 95 95 95; /* #5F5F5F Medium */
+  --color-muted: 95 95 95; /* alias → Medium */
+  --color-regular: 48 48 48; /* #303030 Regular */
+  --color-white: 255 255 255; /* #FFFFFF White */
   --color-black: 4 4 4; /* #040404 Thick Black */
-  --color-black-mid: 11 11 11; /* #0B0B0B */
-  --color-black-soft: 27 27 27; /* #1B1B1B */
-  --color-white: 255 255 255;
+  --color-black-mid: 11 11 11; /* #0B0B0B Middle Black */
+  --color-black-soft: 27 27 27; /* #1B1B1B Soft Black */
+
+  /* —— System —— */
+  --color-success: 109 185 90; /* #6DB95A Succes */
+  --color-error: 221 94 94; /* #DD5E5E Error */
+  --color-warning: 216 150 20; /* #D89614 Warning */
+  --color-url: 23 125 220; /* #177DDC URL */
+  --color-away: 222 179 0; /* #DEB300 Away */
+
+  /* —— Base —— */
+  --color-border: 233 233 233; /* #E9E9E9 Border */
+  --color-disabled: 255 255 255; /* #FFFFFF Disabled */
   --color-surface: 253 253 253; /* #FDFDFD Background */
-  --color-surface-soft: 255 248 239; /* #FFF8EF Figma header background */
+  --color-surface-soft: 255 249 243; /* #FFF9F3 Soft Background */
   --color-surface-gray: 245 246 248; /* #F5F6F8 Gray Background */
-  --color-border: 233 233 233; /* #E9E9E9 */
-  --color-muted: 95 95 95; /* #5F5F5F Medium */
-  --color-light: 214 214 214; /* #D6D6D6 */
+
+  /* —— Color Text —— */
   --color-text: 62 62 62; /* #3E3E3E Text */
   --color-text-sub: 154 154 154; /* #9A9A9A Subtext */
   --color-text-body: 41 41 41; /* #292929 Paragraph */
-  --color-success: 87 175 65; /* #57AF41 */
-  --color-error: 230 52 52; /* #E63434 */
-  --color-warning: 245 163 1; /* #F5A301 */
-  --color-url: 23 125 220; /* #177DDC */
-  /* Card pastels */
+
+  /* —— Card —— */
+  --color-card-teal: 208 244 222; /* #D0F4DE */
   --color-card-yellow: 255 248 179; /* #FFF8B3 */
   --color-card-purple: 239 228 254; /* #EFE4FE */
-  --color-card-teal: 208 244 222; /* #D0F4DE */
   --color-card-orange: 253 235 209; /* #FDEBD1 */
   --color-card-pink: 255 228 239; /* #FFE4EF */
   --color-card-blue: 217 246 255; /* #D9F6FF */
+
+  /* —— Typography (Figma Text styles: size / line-height) —— */
+  /* Body Texts */
+  --text-body-1: 12px;
+  --leading-body-1: 16px;
+  --text-body-2: 12px;
+  --leading-body-2: 16px;
+  --text-body-3: 16px;
+  --leading-body-3: 20px;
+  --text-body-4: 16px;
+  --leading-body-4: 24px;
+  --text-body-5: 14px;
+  --leading-body-5: 18px;
+  --text-body-6: 14px;
+  --leading-body-6: 24px;
+
+  /* Heading Title */
+  --text-heading-1: 14px;
+  --leading-heading-1: 18px;
+  --text-heading-2: 16px;
+  --leading-heading-2: 20px;
+  --text-heading-3: 18px;
+  --leading-heading-3: 26px;
+  --text-heading-4: 20px;
+  --leading-heading-4: 24px;
+  --text-heading-5: 24px;
+  --leading-heading-5: 28px;
+  --text-heading-6: 28px;
+  --leading-heading-6: 32px;
 }
 
 body {
@@ -40,4 +88,57 @@ body {
 
 .font-ar {
   font-family: 'Alexandria', 'Poppins', sans-serif;
+}
+
+/* Figma text style helpers */
+@layer utilities {
+  .text-body-1 {
+    font-size: var(--text-body-1);
+    line-height: var(--leading-body-1);
+  }
+  .text-body-2 {
+    font-size: var(--text-body-2);
+    line-height: var(--leading-body-2);
+  }
+  .text-body-3 {
+    font-size: var(--text-body-3);
+    line-height: var(--leading-body-3);
+  }
+  .text-body-4 {
+    font-size: var(--text-body-4);
+    line-height: var(--leading-body-4);
+  }
+  .text-body-5 {
+    font-size: var(--text-body-5);
+    line-height: var(--leading-body-5);
+  }
+  .text-body-6 {
+    font-size: var(--text-body-6);
+    line-height: var(--leading-body-6);
+  }
+
+  .text-heading-1 {
+    font-size: var(--text-heading-1);
+    line-height: var(--leading-heading-1);
+  }
+  .text-heading-2 {
+    font-size: var(--text-heading-2);
+    line-height: var(--leading-heading-2);
+  }
+  .text-heading-3 {
+    font-size: var(--text-heading-3);
+    line-height: var(--leading-heading-3);
+  }
+  .text-heading-4 {
+    font-size: var(--text-heading-4);
+    line-height: var(--leading-heading-4);
+  }
+  .text-heading-5 {
+    font-size: var(--text-heading-5);
+    line-height: var(--leading-heading-5);
+  }
+  .text-heading-6 {
+    font-size: var(--text-heading-6);
+    line-height: var(--leading-heading-6);
+  }
 }

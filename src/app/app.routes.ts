@@ -11,6 +11,7 @@ import { OrderDetailsComponent } from './pages/order-track/order-details';
 import { OrderTrackComponent } from './pages/order-track/order-track';
 import { CategoryViewComponent } from './pages/category/category-view';
 import { HomeComponent } from './pages/home/home';
+import { InfoPageComponent } from './pages/info/info-page';
 import { ProductDetailsComponent } from './pages/product/product-details';
 import { WishlistPageComponent } from './pages/wishlist/wishlist';
 import { ProfileComponent } from './profile/profile';
@@ -34,6 +35,9 @@ export const routes: Routes = [
       { path: 'login', component: LoginComponent },
       { path: 'register', component: RegisterComponent },
       { path: 'forgot-password', component: ForgotPasswordComponent },
+      { path: 'privacy-policy', component: InfoPageComponent, data: { page: 'privacy' } },
+      { path: 'terms-of-use', component: InfoPageComponent, data: { page: 'terms' } },
+      { path: 'about-us', component: InfoPageComponent, data: { page: 'about' } },
     ],
   },
 ];

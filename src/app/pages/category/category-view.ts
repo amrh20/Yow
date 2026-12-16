@@ -10,6 +10,7 @@ import { ProductCardComponent, ProductCardVariant } from '../../catalog/product-
 import { CategoryLabelPipe } from '../../i18n/localize';
 import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
 import { PaginationComponent } from '../../shared/pagination';
+import { LogoLoaderComponent } from '../../ui/logo-loader';
 
 type SortKey = 'featured' | 'price-asc' | 'price-desc';
 
@@ -33,6 +34,7 @@ const RATING_OPTIONS = [
     CategoryLabelPipe,
     PageShellComponent,
     PaginationComponent,
+    LogoLoaderComponent,
   ],
   templateUrl: './category-view.html',
   styleUrl: './category-view.scss',

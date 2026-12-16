@@ -7,6 +7,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
 import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
+import { LogoLoaderComponent } from '../../ui/logo-loader';
 import { CartService } from '../../cart/cart.service';
 import { PackingService } from '../../ui/packing.service';
 import { CatalogService, ProductDetail } from '../../catalog/catalog.service';
@@ -25,6 +26,7 @@ import { WishlistService } from '../../wishlist/wishlist.service';
     ProductLabelPipe,
     TokenLabelPipe,
     PageShellComponent,
+    LogoLoaderComponent,
   ],
   templateUrl: './product-details.html',
   styleUrl: './product-details.scss',

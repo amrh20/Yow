@@ -71,7 +71,7 @@
 
     @if (activeTab === 'orders') {
       @if (ordersLoading()) {
-        <p class="mt-6 text-sm text-text-sub">{{ 'PROFILE.ORDERS_LOADING' | translate }}</p>
+        <app-logo-loader [label]="'PROFILE.ORDERS_LOADING' | translate" />
       } @else if (ordersError()) {
         <p class="mt-6 text-sm text-error">{{ 'PROFILE.ORDERS_ERROR' | translate }}</p>
       } @else if (orders().length === 0) {

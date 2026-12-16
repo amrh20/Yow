@@ -12,6 +12,7 @@ import { CatalogService, Category, Product } from '../../catalog/catalog.service
 import { ProductCardComponent } from '../../catalog/product-card';
 import { CategoryLabelPipe } from '../../i18n/localize';
 import { ActiveOrder, OrderTrackingService } from '../../orders/order-tracking.service';
+import { LogoLoaderComponent } from '../../ui/logo-loader';
 
 const HERO_AUTOPLAY_MS = 5000;
 const CATEGORY_PASTELS = [
@@ -32,6 +33,7 @@ const CATEGORY_PASTELS = [
     ProductCardComponent,
     DecimalPipe,
     FormsModule,
+    LogoLoaderComponent,
   ],
   templateUrl: './home.html',
   styleUrl: './home.scss',
@@ -57,6 +59,7 @@ export class HomeComponent {
   });
   readonly heroIndex = signal(0);
   readonly newsletterEmail = signal('');
+  readonly bannersLoading = signal(true);
   readonly categoryPastels = CATEGORY_PASTELS;
 
   readonly heroSlides = computed((): BannerSlide[] =>
@@ -106,6 +109,7 @@ export class HomeComponent {
       next: (grouped) => {
         this.banners.set(grouped);
         this.heroIndex.set(0);
+        this.bannersLoading.set(false);
         this.startHeroAutoplay();
       },
       error: () => {
@@ -115,6 +119,7 @@ export class HomeComponent {
           MID_BANNER: [],
           BOTTOM_BANNER: [],
         });
+        this.bannersLoading.set(false);
         this.stopHeroAutoplay();
       },
     });

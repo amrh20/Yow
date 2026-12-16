@@ -29,7 +29,11 @@
   <div class="pointer-events-none absolute inset-x-0 top-0 h-[400px] bg-surface-gray" aria-hidden="true"></div>
 
   <div class="relative mx-auto grid max-w-content gap-6 px-4 py-12 md:grid-cols-2 md:px-8">
-    @if (heroSlides().length > 0) {
+    @if (bannersLoading()) {
+      <div class="md:col-span-2">
+        <app-logo-loader label="Loading" />
+      </div>
+    } @else if (heroSlides().length > 0) {
       <div class="grid gap-6">
         <div class="grid grid-cols-2 gap-6">
           @if (heroSlots().topLeft; as slide) {
@@ -113,13 +117,13 @@
 </section>
 
 @if (categories().length > 0) {
-  <section class="mt-12 md:mt-16">
-    <h2 class="text-center text-xl font-semibold tracking-tight text-text md:text-2xl">
+  <section class="mt-16 md:mt-20">
+    <h2 class="text-center text-heading-6 font-semibold text-secondary">
       {{ 'HOME.SHOP_BY_CATEGORY' | translate }}
     </h2>
-    <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 md:gap-6">
+    <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:mt-10 md:grid-cols-4 md:gap-6 lg:grid-cols-6">
       @for (category of categories(); track category.slug; let i = $index) {
-        <a [routerLink]="['/category', category.slug]" class="group flex flex-col items-center gap-3">
+        <a [routerLink]="['/category', category.slug]" class="group flex flex-col items-center gap-4">
           <span
             class="flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl p-4 transition group-hover:scale-[1.02]"
             [class]="categoryTone(category, i)"
@@ -133,7 +137,7 @@
               />
             }
           </span>
-          <span class="text-center text-sm font-medium text-text">
+          <span class="text-center text-heading-2 font-medium text-secondary">
             {{ category.name | categoryLabel: category.nameAr }}
           </span>
         </a>
@@ -143,9 +147,9 @@
 }
 
 @if (promotionalProducts().length > 0) {
-  <section class="relative left-1/2 mt-14 w-screen -translate-x-1/2 bg-surface-soft py-12 md:mt-20 md:py-16">
+  <section class="relative left-1/2 mt-16 w-screen -translate-x-1/2 bg-surface-soft py-16 md:mt-20 md:py-20">
     <div class="mx-auto w-full max-w-content px-4 md:px-8">
-      <h2 class="text-center text-xl font-semibold tracking-tight text-text md:text-2xl">
+      <h2 class="text-center text-heading-6 font-semibold text-secondary">
         {{ 'HOME.SPECIAL_OFFERS_LEAD' | translate }}
         <span class="text-primary">{{ 'HOME.SPECIAL_OFFERS_ACCENT' | translate }}</span>
       </h2>
@@ -158,7 +162,7 @@
         <a
           routerLink="/shop"
           [queryParams]="{ saleOnly: 'true' }"
-          class="inline-flex h-12 items-center justify-center rounded-pill border border-secondary bg-transparent px-8 text-sm font-medium text-secondary transition hover:bg-secondary hover:text-white"
+          class="inline-flex h-12 items-center justify-center rounded-pill border border-secondary bg-transparent px-8 text-heading-2 font-medium text-secondary transition hover:bg-secondary hover:text-white"
         >
           {{ 'HOME.VIEW_ALL_OFFERS' | translate }}
         </a>
@@ -201,19 +205,20 @@
 }
 
 @if (recentProducts().length > 0) {
-  <section class="mt-14 md:mt-20">
-    <h2 class="text-center text-xl font-semibold tracking-tight text-text md:text-2xl">
-      {{ 'HOME.RECENTLY_ADDED' | translate }}
+  <section class="mt-16 md:mt-20">
+    <h2 class="text-center text-heading-6 font-semibold text-secondary">
+      {{ 'HOME.RECENTLY_ADDED_LEAD' | translate }}
+      <span class="text-primary">{{ 'HOME.RECENTLY_ADDED_ACCENT' | translate }}</span>
     </h2>
     <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 md:gap-6">
       @for (product of recentProducts(); track product.id) {
-        <app-product-card [product]="product" variant="small" />
+        <app-product-card [product]="product" variant="small" [bordered]="true" />
       }
     </div>
     <div class="mt-8 flex justify-center">
       <a
         routerLink="/shop"
-        class="inline-flex h-12 items-center justify-center rounded-pill border border-secondary bg-transparent px-8 text-sm font-medium text-secondary transition hover:bg-secondary hover:text-white"
+        class="inline-flex h-12 items-center justify-center rounded-pill border border-secondary bg-transparent px-8 text-heading-2 font-medium text-secondary transition hover:bg-secondary hover:text-white"
       >
         {{ 'HOME.VIEW_ALL' | translate }}
       </a>
@@ -221,10 +226,10 @@
   </section>
 }
 
-<section class="mt-14 overflow-hidden rounded-2xl bg-accent px-6 py-10 md:mt-20 md:px-12 md:py-14">
+<section class="mt-16 overflow-hidden rounded-2xl bg-accent px-6 py-12 md:mt-20 md:px-12 md:py-16">
   <div class="mx-auto flex max-w-xl flex-col items-center text-center">
-    <h2 class="text-2xl font-semibold text-text">{{ 'HOME.NEWSLETTER_TITLE' | translate }}</h2>
-    <p class="mt-3 text-sm leading-6 text-text-body">{{ 'HOME.NEWSLETTER_BODY' | translate }}</p>
+    <h2 class="text-heading-6 font-semibold text-secondary">{{ 'HOME.NEWSLETTER_TITLE' | translate }}</h2>
+    <p class="mt-4 text-body-5 text-text-body">{{ 'HOME.NEWSLETTER_BODY' | translate }}</p>
     <form class="mt-8 flex w-full max-w-lg overflow-hidden rounded-full border border-light bg-white p-1.5" (submit)="$event.preventDefault(); onNewsletterSubmit()">
       <input
         type="email"
@@ -232,9 +237,9 @@
         (ngModelChange)="newsletterEmail.set($event)"
         name="newsletterEmail"
         [placeholder]="'HOME.NEWSLETTER_PLACEHOLDER' | translate"
-        class="min-w-0 flex-1 bg-transparent px-4 text-sm text-text outline-none placeholder:text-text-sub"
+        class="min-w-0 flex-1 bg-transparent px-4 text-body-5 text-text outline-none placeholder:text-text-sub"
       />
-      <button type="submit" class="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-secondary px-4 text-sm font-medium text-white">
+      <button type="submit" class="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-secondary px-5 text-heading-2 font-medium text-white">
         {{ 'HOME.NEWSLETTER_SUBSCRIBE' | translate }}
         <span aria-hidden="true">→</span>
       </button>
@@ -242,7 +247,7 @@
   </div>
 </section>
 
-<section class="relative left-1/2 mt-10 flex w-screen -translate-x-1/2 flex-wrap items-center justify-center gap-2 bg-surface-gray px-4 py-8 text-center sm:px-6">
-  <p class="text-sm">{{ 'HOME.QUANTA' | translate }}</p>
+<section class="relative left-1/2 mt-16 flex w-screen -translate-x-1/2 flex-wrap items-center justify-center gap-2 bg-surface-gray px-4 py-8 text-center sm:px-6">
+  <p class="text-body-5 text-text-body">{{ 'HOME.QUANTA' | translate }}</p>
   <img src="assets/icons/QV-Logo.svg" alt="Quanto Ventures" class="h-6 w-auto" />
 </section>

@@ -1,6 +1,6 @@
 <app-page-shell [crumbs]="crumbs()">
 @if (loading()) {
-  <p class="text-sm text-text-sub">{{ 'SHOP.LOADING' | translate }}</p>
+  <app-logo-loader [label]="'SHOP.LOADING' | translate" />
 } @else if (!product()) {
   <section class="rounded-card border border-border bg-white p-8 shadow-sm">
     <h1 class="text-xl font-semibold tracking-tight text-text">{{ 'PRODUCT.NOT_FOUND' | translate }}</h1>

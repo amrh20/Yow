@@ -1,234 +1,177 @@
 @if (variant() === 'list') {
-  <article class="flex gap-4 overflow-hidden rounded-card border border-border bg-white p-4 md:gap-6">
-    <a [routerLink]="['/product', product().id]" class="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-surface-gray md:h-36 md:w-36">
-      <img
-        [src]="product().image"
-        [alt]="product().name | productLabel: product().id"
-        class="h-full w-full object-contain p-2"
-      />
-    </a>
-    <div class="flex min-w-0 flex-1 flex-col justify-between gap-3">
-      <div>
-        <a [routerLink]="['/product', product().id]" class="line-clamp-2 text-base font-medium text-text">
-          {{ product().name | productLabel: product().id }}
-        </a>
-        @if (product().category) {
-          <span class="mt-2 inline-flex rounded bg-surface-soft px-2 py-0.5 text-xs font-medium text-text-sub">
-            {{ product().category }}
-          </span>
-        }
-        @if ((product().reviewsCount || 0) > 0) {
-          <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-text">
-            <span class="font-medium">{{ product().averageRating | number: '1.1-1' }}</span>
-            <span class="inline-flex items-center gap-0.5" aria-hidden="true">
-              @for (star of starSlots; track star) {
-                <span class="relative inline-block h-3.5 w-3.5 shrink-0">
-                  <img
-                    src="/assets/icons/header/empty-Star.svg"
-                    alt=""
-                    width="14"
-                    height="14"
-                    class="absolute inset-0 h-full w-full"
-                  />
-                  @if (starFillPercent(star) > 0) {
-                    <span
-                      class="absolute inset-y-0 start-0 overflow-hidden"
-                      [style.width.%]="starFillPercent(star)"
-                    >
-                      <img
-                        src="/assets/icons/header/full-Star.svg"
-                        alt=""
-                        width="16"
-                        height="16"
-                        class="h-3.5 w-3.5 max-w-none"
-                      />
-                    </span>
-                  }
-                </span>
-              }
-            </span>
-            <span class="inline-flex items-center gap-1 text-text-sub">
-              <img src="/assets/icons/header/comment.svg" alt="" width="16" height="16" class="h-3.5 w-3.5" />
-              <span>({{ reviewsLabelCount }}) {{ 'REVIEWS.SHORT' | translate }}</span>
-            </span>
-          </div>
-        }
-      </div>
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          @if (product().discountPercentage; as discount) {
-            <div class="mb-1 flex items-center gap-2">
-              <span class="text-sm text-text-sub line-through">EGP {{ product().basePrice | number: '1.0-0' }}</span>
-              <span class="rounded bg-card-pink px-2 py-0.5 text-xs font-medium text-text">-{{ discount }}%</span>
-            </div>
-          }
-          <p class="text-xl font-semibold text-secondary">EGP {{ product().finalPrice | number: '1.0-0' }}</p>
-        </div>
-        @if (hasSelectableVariants) {
-          <a
-            [routerLink]="['/product', product().id]"
-            class="inline-flex h-11 items-center justify-center rounded-pill border border-secondary bg-transparent px-5 text-sm font-medium text-secondary transition hover:bg-secondary hover:text-white"
-          >
-            {{ 'PRODUCT.VIEW_OPTIONS' | translate }}
-          </a>
-        } @else {
-          <button
-            type="button"
-            class="inline-flex h-11 items-center justify-center rounded-pill bg-secondary px-5 text-sm font-medium text-white"
-            (click)="onAddToCart($event)"
-          >
-            {{ 'PRODUCT.ADD' | translate }}
-          </button>
-        }
-      </div>
-    </div>
-  </article>
-} @else {
-  <article
-    class="group relative flex h-full flex-col overflow-hidden rounded-card bg-white"
-    [class.max-w-[12.5rem]]="variant() === 'small'"
-  >
-    <div
-      class="relative flex items-center justify-center bg-surface-gray p-4"
-      [class.h-44]="variant() === 'small'"
-      [class.h-60]="variant() !== 'small'"
-    >
-      <a [routerLink]="['/product', product().id]" class="block h-full w-full" tabindex="-1">
-        <img
-          [src]="product().image"
-          [alt]="product().name | productLabel: product().id"
-          class="h-full w-full object-contain transition duration-300 group-hover:scale-[1.02]"
-        />
+<article class="flex gap-4 overflow-hidden rounded-card border border-border bg-white p-4 md:gap-6">
+  <a [routerLink]="['/product', product().id]"
+    class="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-surface-gray md:h-36 md:w-36">
+    <img [src]="product().image" [alt]="product().name | productLabel: product().id"
+      class="h-full w-full object-contain p-2" />
+  </a>
+  <div class="flex min-w-0 flex-1 flex-col justify-between gap-3">
+    <div>
+      <a [routerLink]="['/product', product().id]" class="line-clamp-2 text-base font-medium text-text">
+        {{ product().name | productLabel: product().id }}
       </a>
-      <button
-        type="button"
-        class="absolute end-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm"
-        [attr.aria-label]="'PRODUCT.WISHLIST' | translate"
-        [attr.aria-pressed]="isFavorite()"
-        (click)="onToggleFavorite($event)"
-      >
-        <span
-          class="block h-[13px] w-[15px]"
-          [class.bg-primary]="isFavorite()"
-          [class.bg-muted]="!isFavorite()"
-          style="
+      @if (product().category) {
+      <span class="mt-2 inline-flex rounded bg-surface-soft px-2 py-0.5 text-xs font-medium text-text-sub">
+        {{ product().category }}
+      </span>
+      }
+      @if ((product().reviewsCount || 0) > 0) {
+      <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-text">
+        <span class="font-medium">{{ product().averageRating | number: '1.1-1' }}</span>
+        <span class="inline-flex items-center gap-0.5" aria-hidden="true">
+          @for (star of starSlots; track star) {
+          <span class="relative inline-block h-3.5 w-3.5 shrink-0">
+            <img src="/assets/icons/header/empty-Star.svg" alt="" width="14" height="14"
+              class="absolute inset-0 h-full w-full" />
+            @if (starFillPercent(star) > 0) {
+            <span class="absolute inset-y-0 start-0 overflow-hidden" [style.width.%]="starFillPercent(star)">
+              <img src="/assets/icons/header/full-Star.svg" alt="" width="16" height="16"
+                class="h-3.5 w-3.5 max-w-none" />
+            </span>
+            }
+          </span>
+          }
+        </span>
+        <span class="inline-flex items-center gap-1 text-text-sub">
+          <img src="/assets/icons/header/comment.svg" alt="" width="16" height="16" class="h-3.5 w-3.5" />
+          <span>({{ reviewsLabelCount }}) {{ 'REVIEWS.SHORT' | translate }}</span>
+        </span>
+      </div>
+      }
+    </div>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        @if (product().discountPercentage; as discount) {
+        <div class="mb-1 flex items-center gap-2">
+          <span class="text-sm text-text-sub line-through">EGP {{ product().basePrice | number: '1.0-0' }}</span>
+          <span class="rounded bg-card-pink px-2 py-0.5 text-xs font-medium text-text">-{{ discount }}%</span>
+        </div>
+        }
+        <p class="text-xl font-semibold text-secondary">EGP {{ product().finalPrice | number: '1.0-0' }}</p>
+      </div>
+      @if (hasSelectableVariants) {
+      <a [routerLink]="['/product', product().id]"
+        class="inline-flex h-11 items-center justify-center rounded-pill border border-secondary bg-transparent px-5 text-sm font-medium text-secondary transition hover:bg-secondary hover:text-white">
+        {{ 'PRODUCT.VIEW_OPTIONS' | translate }}
+      </a>
+      } @else {
+      <button type="button"
+        class="inline-flex h-11 items-center justify-center rounded-pill bg-secondary px-5 text-sm font-medium text-white"
+        (click)="onAddToCart($event)">
+        {{ 'PRODUCT.ADD' | translate }}
+      </button>
+      }
+    </div>
+  </div>
+</article>
+} @else {
+<article class="group relative flex h-full flex-col overflow-hidden rounded-card bg-white"
+  [class.max-w-[12.5rem]]="variant() === 'small'" [class.border]="bordered()" [class.border-border]="bordered()">
+  <div class="relative flex items-center justify-center bg-surface-gray" [class.h-44]="variant() === 'small'"
+    [class.h-60]="variant() !== 'small'">
+    <a [routerLink]="['/product', product().id]" class="block h-full w-full" tabindex="-1">
+      <img [src]="product().image" [alt]="product().name | productLabel: product().id"
+        class="h-full w-full object-contain transition duration-300 group-hover:scale-[1.02]" />
+    </a>
+    <button type="button"
+      class="absolute end-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm"
+      [attr.aria-label]="'PRODUCT.WISHLIST' | translate" [attr.aria-pressed]="isFavorite()"
+      (click)="onToggleFavorite($event)">
+      <span class="block h-[13px] w-[15px]" [class.bg-primary]="isFavorite()" [class.bg-muted]="!isFavorite()" style="
             -webkit-mask: url('/assets/icons/header/heart.svg') center / contain no-repeat;
             mask: url('/assets/icons/header/heart.svg') center / contain no-repeat;
-          "
-          aria-hidden="true"
-        ></span>
-      </button>
-      @if (product().isHotDealActive) {
-        <div class="absolute inset-x-0 bottom-0 bg-error px-2 py-1 text-center text-[11px] font-semibold text-white">
-          @if (remainingDealDays === 1) {
-            {{ 'PRODUCT.HOT_DEAL_TODAY' | translate }}
-          } @else if (remainingDealDays !== null && remainingDealDays > 1) {
-            {{ 'PRODUCT.HOT_DEAL_URGENT' | translate: { days: remainingDealDays } }}
-          } @else {
-            {{ 'PRODUCT.HOT_DEAL' | translate }}
-          }
-        </div>
-      }
-    </div>
-
-    <div class="flex flex-1 flex-col gap-3 p-3 md:gap-4 md:p-4" [class.p-3]="variant() === 'small'">
-      <div class="flex flex-col gap-2">
-        <a [routerLink]="['/product', product().id]" class="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5 text-text md:text-base">
-          {{ product().name | productLabel: product().id }}
-        </a>
-
-        @if ((product().reviewsCount || 0) > 0) {
-          <div class="flex flex-wrap items-center gap-2 text-xs md:text-sm">
-            <span class="font-medium text-text">{{ product().averageRating | number: '1.1-1' }}</span>
-            <span class="inline-flex items-center gap-0.5" aria-hidden="true">
-              @for (star of starSlots; track star) {
-                <span class="relative inline-block h-3.5 w-3.5 shrink-0 md:h-4 md:w-4">
-                  <img
-                    src="/assets/icons/header/empty-Star.svg"
-                    alt=""
-                    width="14"
-                    height="14"
-                    class="absolute inset-0 h-full w-full"
-                  />
-                  @if (starFillPercent(star) > 0) {
-                    <span
-                      class="absolute inset-y-0 start-0 overflow-hidden"
-                      [style.width.%]="starFillPercent(star)"
-                    >
-                      <img
-                        src="/assets/icons/header/full-Star.svg"
-                        alt=""
-                        width="16"
-                        height="16"
-                        class="h-3.5 w-3.5 max-w-none md:h-4 md:w-4"
-                      />
-                    </span>
-                  }
-                </span>
-              }
-            </span>
-            <span class="inline-flex items-center gap-1 text-text-sub">
-              <img
-                src="/assets/icons/header/comment.svg"
-                alt=""
-                width="16"
-                height="16"
-                class="h-3.5 w-3.5 md:h-4 md:w-4"
-              />
-              <span>({{ reviewsLabelCount }}) {{ 'REVIEWS.SHORT' | translate }}</span>
-            </span>
-          </div>
-        }
-
-        @if (product().category && variant() !== 'small') {
-          <span class="inline-flex w-fit rounded bg-surface-soft px-2 py-0.5 text-xs font-medium text-text-sub md:text-sm">
-            {{ product().category }}
-          </span>
-        }
-      </div>
-
-      <div class="mt-auto flex flex-col gap-1.5">
-        @if (product().discountPercentage; as discount) {
-          <div class="flex items-center gap-2">
-            <span class="text-sm text-text-sub line-through">EGP {{ product().basePrice | number: '1.0-0' }}</span>
-            <span class="rounded bg-card-pink px-2 py-0.5 text-xs font-medium text-text">-{{ discount }}%</span>
-          </div>
-        }
-        <p
-          class="font-semibold text-secondary"
-          [class.text-xl]="variant() === 'small'"
-          [class.text-2xl]="variant() !== 'small'"
-          [class.leading-8]="variant() !== 'small'"
-        >
-          EGP {{ product().finalPrice | number: '1.0-0' }}
-        </p>
-      </div>
-
-      @if (hasSelectableVariants) {
-        <a
-          [routerLink]="['/product', product().id]"
-          class="mt-1 inline-flex h-11 w-full items-center justify-center rounded-pill border border-secondary bg-transparent text-sm font-medium text-secondary transition hover:bg-secondary hover:text-white md:h-12 md:text-base"
-        >
-          {{ 'PRODUCT.VIEW_OPTIONS' | translate }}
-        </a>
+          " aria-hidden="true"></span>
+    </button>
+    @if (product().isHotDealActive) {
+    <div class="absolute inset-x-0 bottom-0 bg-error px-2 py-1 text-center text-[11px] font-semibold text-white" style="height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        background: rgb(200, 16, 46);">
+      @if (remainingDealDays === 1) {
+      {{ 'PRODUCT.HOT_DEAL_TODAY' | translate }}
+      } @else if (remainingDealDays !== null && remainingDealDays > 1) {
+      {{ 'PRODUCT.HOT_DEAL_URGENT' | translate: { days: remainingDealDays } }}
       } @else {
-        <button
-          type="button"
-          class="mt-1 inline-flex h-11 w-full items-center justify-center rounded-pill bg-secondary text-sm font-medium text-white transition hover:bg-secondary/90 md:h-12 md:text-base"
-          (click)="onAddToCart($event)"
-        >
-          {{ 'PRODUCT.ADD' | translate }}
-        </button>
+      {{ 'PRODUCT.HOT_DEAL' | translate }}
       }
     </div>
-  </article>
+    }
+  </div>
+
+  <div class="flex flex-1 flex-col gap-3 p-3 md:gap-4 md:p-4" [class.p-3]="variant() === 'small'">
+    <div class="flex flex-col gap-2">
+      <a [routerLink]="['/product', product().id]"
+        class="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5 text-text md:text-base">
+        {{ product().name | productLabel: product().id }}
+      </a>
+
+      @if ((product().reviewsCount || 0) > 0) {
+      <div class="flex flex-wrap items-center gap-2 text-xs md:text-sm">
+        <span class="font-medium text-text">{{ product().averageRating | number: '1.1-1' }}</span>
+        <span class="inline-flex items-center gap-0.5" aria-hidden="true">
+          @for (star of starSlots; track star) {
+          <span class="relative inline-block h-3.5 w-3.5 shrink-0 md:h-4 md:w-4">
+            <img src="/assets/icons/header/empty-Star.svg" alt="" width="14" height="14"
+              class="absolute inset-0 h-full w-full" />
+            @if (starFillPercent(star) > 0) {
+            <span class="absolute inset-y-0 start-0 overflow-hidden" [style.width.%]="starFillPercent(star)">
+              <img src="/assets/icons/header/full-Star.svg" alt="" width="16" height="16"
+                class="h-3.5 w-3.5 max-w-none md:h-4 md:w-4" />
+            </span>
+            }
+          </span>
+          }
+        </span>
+        <span class="inline-flex items-center gap-1 text-text-sub">
+          <img src="/assets/icons/header/comment.svg" alt="" width="16" height="16" class="h-3.5 w-3.5 md:h-4 md:w-4" />
+          <span>({{ reviewsLabelCount }}) {{ 'REVIEWS.SHORT' | translate }}</span>
+        </span>
+      </div>
+      }
+
+      @if (product().category && variant() !== 'small') {
+      <span class="inline-flex w-fit rounded bg-surface-soft px-2 py-0.5 text-xs font-medium text-text-sub md:text-sm">
+        {{ product().category }}
+      </span>
+      }
+    </div>
+
+    <div class="mt-auto flex flex-col gap-1.5">
+      @if (product().discountPercentage; as discount) {
+      <div class="flex items-center gap-2">
+        <span class="text-sm text-text-sub line-through">EGP {{ product().basePrice | number: '1.0-0' }}</span>
+        <span class="rounded bg-card-pink px-2 py-0.5 text-xs font-medium text-text">-{{ discount }}%</span>
+      </div>
+      }
+      <p class="font-semibold text-secondary" [class.text-xl]="variant() === 'small'"
+        [class.text-2xl]="variant() !== 'small'" [class.leading-8]="variant() !== 'small'">
+        EGP {{ product().finalPrice | number: '1.0-0' }}
+      </p>
+    </div>
+
+    @if (hasSelectableVariants) {
+    <a [routerLink]="['/product', product().id]"
+      class="mt-1 inline-flex h-11 w-full items-center justify-center rounded-pill border border-secondary bg-transparent text-sm font-medium text-secondary transition hover:bg-secondary hover:text-white md:h-12 md:text-base">
+      {{ 'PRODUCT.VIEW_OPTIONS' | translate }}
+    </a>
+    } @else {
+    <button type="button"
+      class="mt-1 inline-flex h-11 w-full items-center justify-center rounded-pill bg-secondary text-sm font-medium text-white transition hover:bg-secondary/90 md:h-12 md:text-base"
+      (click)="onAddToCart($event)">
+      {{ 'PRODUCT.ADD' | translate }}
+    </button>
+    }
+  </div>
+</article>
 }
 
 @if (authDialogOpen()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="closeAuthDialog()">
-    <div class="relative w-full max-w-md" (click)="$event.stopPropagation()">
-      <button type="button" class="absolute end-3 top-3 z-10 text-sm text-muted" (click)="closeAuthDialog()">×</button>
-      <app-login [embed]="true" (authenticated)="onAuthenticated()" />
-    </div>
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="closeAuthDialog()">
+  <div class="relative w-full max-w-md" (click)="$event.stopPropagation()">
+    <button type="button" class="absolute end-3 top-3 z-10 text-sm text-muted" (click)="closeAuthDialog()">×</button>
+    <app-login [embed]="true" (authenticated)="onAuthenticated()" />
   </div>
+</div>
 }

@@ -9,11 +9,12 @@ import { CartService } from '../cart/cart.service';
 import { CustomerOrderSummary, OrderTrackingService } from '../orders/order-tracking.service';
 import { WishlistService } from '../wishlist/wishlist.service';
 import { AddressListComponent } from './address-list';
+import { LogoLoaderComponent } from '../ui/logo-loader';
 import { CustomerProfileService } from './customer-profile.service';
 
 @Component({
   selector: 'app-profile',
-  imports: [RouterLink, AddressListComponent, TranslatePipe, DatePipe, DecimalPipe, NgClass, PageShellComponent],
+  imports: [RouterLink, AddressListComponent, TranslatePipe, DatePipe, DecimalPipe, NgClass, PageShellComponent, LogoLoaderComponent],
   templateUrl: './profile.html',
 })
 export class ProfileComponent implements OnInit {

@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
 import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
+import { LogoLoaderComponent } from '../../ui/logo-loader';
 import { CustomerAuthService } from '../../auth/customer-auth.service';
 import { AssetUrlPipe } from '../../core/assets/asset-url.pipe';
 import { RealtimeService } from '../../core/realtime/realtime.service';
@@ -28,6 +29,7 @@ type OrderPhase = TimelineStep | 'CANCELLED';
     RouterLink,
     TranslatePipe,
     ProductLabelPipe,
+    LogoLoaderComponent,
     AssetUrlPipe,
     PageShellComponent,
     ReviewModalComponent,

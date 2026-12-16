@@ -3,7 +3,7 @@
   <a routerLink="/track" class="text-sm font-medium text-text-sub hover:text-secondary">{{ 'TRACK.BACK' | translate }}</a>
 
   @if (loading()) {
-    <p class="mt-6 text-sm text-text-sub">{{ 'TRACK.LOADING' | translate }}</p>
+    <app-logo-loader [label]="'TRACK.LOADING' | translate" />
   } @else if (missing() || !order()) {
     <p class="mt-6 rounded-[20px] border border-error/20 bg-error/10 px-4 py-3 text-sm text-error">
       {{ 'TRACK.NOT_FOUND' | translate }}

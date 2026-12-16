@@ -20,7 +20,7 @@
       </button>
     </div>
   } @else if (loading()) {
-    <p class="py-16 text-center text-sm text-black/50">{{ 'WISHLIST.LOADING' | translate }}</p>
+    <app-logo-loader [label]="'WISHLIST.LOADING' | translate" />
   } @else if (products().length === 0) {
     <div class="mx-auto mt-10 max-w-md rounded-2xl border border-gray-100 bg-white px-6 py-14 text-center shadow-sm">
       <span class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-gray-50 text-gray-400">

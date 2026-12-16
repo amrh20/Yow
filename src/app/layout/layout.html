@@ -119,6 +119,44 @@
       <div class="lg:col-span-1">
         <img src="/assets/brand/yow-logo.svg" alt="yow!" class="h-10 w-auto" width="200" height="48" />
         <p class="mt-6 max-w-[11rem] text-sm leading-6 text-text-sub">{{ 'LAYOUT.ADDRESS' | translate }}</p>
+        <div class="mt-5 flex items-center gap-3" aria-label="Social media">
+          <a
+            href="https://www.facebook.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="transition hover:opacity-80"
+            [attr.aria-label]="'FOOTER.SOCIAL_FACEBOOK' | translate"
+          >
+            <img src="/assets/icons/facebook.svg" alt="" class="h-8 w-8" width="32" height="32" />
+          </a>
+          <a
+            href="https://www.instagram.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="transition hover:opacity-80"
+            [attr.aria-label]="'FOOTER.SOCIAL_INSTAGRAM' | translate"
+          >
+            <img src="/assets/icons/instagram.svg" alt="" class="h-8 w-8" width="32" height="32" />
+          </a>
+          <a
+            href="https://www.tiktok.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="transition hover:opacity-80"
+            [attr.aria-label]="'FOOTER.SOCIAL_TIKTOK' | translate"
+          >
+            <img src="/assets/icons/tiktok.svg" alt="" class="h-8 w-8" width="32" height="32" />
+          </a>
+          <a
+            href="https://www.youtube.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="transition hover:opacity-80"
+            [attr.aria-label]="'FOOTER.SOCIAL_YOUTUBE' | translate"
+          >
+            <img src="/assets/icons/youtube.svg" alt="" class="h-8 w-8" width="32" height="32" />
+          </a>
+        </div>
       </div>
       <nav class="flex flex-col gap-3 text-sm text-text" aria-label="Footer shop">
         <p class="font-medium">{{ 'FOOTER.SHOP' | translate }}</p>
@@ -129,14 +167,16 @@
       </nav>
       <nav class="flex flex-col gap-3 text-sm text-text" aria-label="Footer about">
         <p class="font-medium">{{ 'FOOTER.ABOUT' | translate }}</p>
-        <a routerLink="/" class="text-text-sub hover:text-primary">{{ 'NAV.HOME' | translate }}</a>
+        <a routerLink="/about-us" class="text-text-sub hover:text-primary">{{ 'FOOTER.ABOUT_US' | translate }}</a>
+        <a routerLink="/privacy-policy" class="text-text-sub hover:text-primary">{{ 'FOOTER.PRIVACY' | translate }}</a>
+        <a routerLink="/terms-of-use" class="text-text-sub hover:text-primary">{{ 'FOOTER.TERMS' | translate }}</a>
         <a routerLink="/profile" class="text-text-sub hover:text-primary">{{ 'NAV.PROFILE' | translate }}</a>
-        <a routerLink="/wishlist" class="text-text-sub hover:text-primary">{{ 'NAV.WISHLIST' | translate }}</a>
       </nav>
       <nav class="flex flex-col gap-3 text-sm text-text" aria-label="Footer help">
         <p class="font-medium">{{ 'FOOTER.HELP' | translate }}</p>
         <a routerLink="/track" class="text-text-sub hover:text-primary">{{ 'TRACK.TITLE' | translate }}</a>
         <a routerLink="/cart" class="text-text-sub hover:text-primary">{{ 'NAV.CART' | translate }}</a>
+        <a routerLink="/wishlist" class="text-text-sub hover:text-primary">{{ 'NAV.WISHLIST' | translate }}</a>
       </nav>
       <div class="text-sm text-text-sub">
         <p class="font-medium text-text">{{ 'FOOTER.HELP' | translate }}</p>
@@ -144,8 +184,13 @@
       </div>
     </div>
     <div class="border-t border-border">
-      <div class="mx-auto flex max-w-content flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-text-sub md:flex-row md:px-8">
+      <div class="mx-auto flex max-w-content flex-col items-center justify-between gap-4 px-4 py-5 text-xs text-text-sub md:flex-row md:px-8">
         <p>© {{ year }} YOW. {{ 'LAYOUT.RIGHTS' | translate }}</p>
+        <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2" aria-label="Legal">
+          <a routerLink="/privacy-policy" class="hover:text-primary">{{ 'FOOTER.PRIVACY' | translate }}</a>
+          <a routerLink="/terms-of-use" class="hover:text-primary">{{ 'FOOTER.TERMS' | translate }}</a>
+          <a routerLink="/about-us" class="hover:text-primary">{{ 'FOOTER.ABOUT_US' | translate }}</a>
+        </nav>
         <button type="button" class="inline-flex items-center gap-2 hover:text-primary" (click)="scrollTop()">
           {{ 'LAYOUT.BACK_TO_TOP' | translate }}
           <span class="flex h-8 w-8 items-center justify-center rounded-full bg-surface-gray text-text">↑</span>

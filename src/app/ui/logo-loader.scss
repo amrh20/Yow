@@ -1,0 +1,15 @@
+.logo-loader {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 3px solid rgb(var(--color-border));
+  border-top-color: rgb(var(--color-primary));
+  border-radius: 9999px;
+  animation: loader-spin 0.7s linear infinite;
+}
+
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
+import { LogoLoaderComponent } from '../../ui/logo-loader';
 import { LoginComponent } from '../../auth/login/login';
 import { CustomerAuthService } from '../../auth/customer-auth.service';
 import { ProductCardComponent } from '../../catalog/product-card';
@@ -10,7 +11,7 @@ import { WishlistService } from '../../wishlist/wishlist.service';
 
 @Component({
   selector: 'app-wishlist-page',
-  imports: [RouterLink, TranslatePipe, ProductCardComponent, LoginComponent, PageShellComponent],
+  imports: [RouterLink, TranslatePipe, ProductCardComponent, LoginComponent, PageShellComponent, LogoLoaderComponent],
   templateUrl: './wishlist.html',
 })
 export class WishlistPageComponent implements OnInit {
