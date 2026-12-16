@@ -4,6 +4,19 @@
     class="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-surface-gray md:h-36 md:w-36">
     <img [src]="product().image" [alt]="product().name | productLabel: product().id"
       class="h-full w-full object-contain p-2" />
+    @if (product().discountPercentage || product().isNewProduct || product().isBestSeller) {
+    <div class="pointer-events-none absolute start-0 top-0 z-10 flex flex-wrap items-start gap-1">
+      @if (product().discountPercentage) {
+      <span class="rounded-ee-md bg-third px-1.5 py-1 text-[9px] font-bold uppercase tracking-wide text-black">{{ 'PRODUCT.SALE' | translate }}</span>
+      }
+      @if (product().isBestSeller) {
+      <span class="rounded-ee-md bg-success px-1.5 py-1 text-[9px] font-semibold uppercase tracking-wide text-white">{{ 'PRODUCT.BEST_SELLER' | translate }}</span>
+      }
+      @if (product().isNewProduct) {
+      <span class="rounded-ee-md bg-black px-1.5 py-1 text-[9px] font-semibold uppercase tracking-wide text-white">{{ 'PRODUCT.NEW' | translate }}</span>
+      }
+    </div>
+    }
   </a>
   <div class="flex min-w-0 flex-1 flex-col justify-between gap-3">
     <div>
@@ -73,6 +86,25 @@
       <img [src]="product().image" [alt]="product().name | productLabel: product().id"
         class="h-full w-full object-contain transition duration-300 group-hover:scale-[1.02]" />
     </a>
+    @if (product().discountPercentage || product().isNewProduct || product().isBestSeller) {
+    <div class="pointer-events-none absolute start-0 top-0 z-10 flex max-w-[calc(100%-3rem)] flex-wrap items-start gap-1.5">
+      @if (product().discountPercentage) {
+      <span class="rounded-ee-lg bg-third py-1.5 pe-3 ps-2.5 text-[10px] font-bold uppercase tracking-wide text-black md:text-[11px]">
+        {{ 'PRODUCT.SALE' | translate }}
+      </span>
+      }
+      @if (product().isBestSeller) {
+      <span class="rounded-ee-lg bg-success px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white md:text-[11px]">
+        {{ 'PRODUCT.BEST_SELLER' | translate }}
+      </span>
+      }
+      @if (product().isNewProduct) {
+      <span class="rounded-ee-lg bg-black px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white md:text-[11px]">
+        {{ 'PRODUCT.NEW' | translate }}
+      </span>
+      }
+    </div>
+    }
     <button type="button"
       class="absolute end-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm"
       [attr.aria-label]="'PRODUCT.WISHLIST' | translate" [attr.aria-pressed]="isFavorite()"
