@@ -1,0 +1,70 @@
+.price-input {
+  appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+.price-slider {
+  position: relative;
+  height: 48px;
+  touch-action: none;
+  user-select: none;
+}
+
+.price-slider-track,
+.price-slider-fill {
+  position: absolute;
+  top: 28px;
+  height: 4px;
+  border-radius: 999px;
+}
+
+.price-slider-track {
+  inset-inline: 0;
+  background: rgb(var(--color-light));
+}
+
+.price-slider-fill {
+  background: rgb(var(--color-secondary));
+}
+
+.price-slider-thumb {
+  position: absolute;
+  top: 20px;
+  z-index: 1;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--color-surface-soft));
+  box-shadow: 0 2px 8px rgb(15 23 42 / 12%);
+  transform: translateX(-50%);
+  cursor: grab;
+  touch-action: none;
+
+  [dir='rtl'] & {
+    transform: translateX(50%);
+  }
+}
+
+.price-slider-thumb-active {
+  z-index: 2;
+  cursor: grabbing;
+}
+
+.price-slider-value {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  color: rgb(var(--color-text));
+  font-size: 12px;
+  line-height: 16px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+}

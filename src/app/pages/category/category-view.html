@@ -1,212 +1,367 @@
-@if (missing()) {
-  <section class="rounded-card border border-border bg-white p-8">
-    <h1 class="text-xl font-semibold tracking-tight text-text">{{ 'SHOP.NOT_FOUND' | translate }}</h1>
-    <a routerLink="/shop" class="mt-4 inline-block text-sm text-text-sub hover:text-primary">{{ 'SHOP.BROWSE' | translate }}</a>
-  </section>
-} @else {
-  <nav class="mb-4 flex flex-wrap items-center gap-2 text-sm text-text-sub" aria-label="Breadcrumb">
-    <a routerLink="/" class="hover:text-primary">{{ 'SHOP.BREADCRUMB_HOME' | translate }}</a>
-    <span aria-hidden="true">/</span>
-    <a routerLink="/shop" class="hover:text-primary">{{ 'NAV.SHOP' | translate }}</a>
-    @if (category(); as current) {
-      <span aria-hidden="true">/</span>
-      <span class="text-text">{{ current.name | categoryLabel: current.nameAr }}</span>
-    }
-  </nav>
-
-  <div class="flex flex-col gap-8 md:flex-row md:items-start">
-    <div class="flex items-start justify-between gap-3 md:hidden">
-      <div>
-        <h1 class="text-xl font-semibold tracking-tight text-text">
-          @if (category(); as current) {
-            {{ current.name | categoryLabel: current.nameAr }}
-          } @else {
-            {{ 'SHOP.ALL' | translate }}
-          }
-        </h1>
-        <p class="mt-1 text-sm text-text-sub">{{ products().length }} {{ 'SHOP.PIECES' | translate }}</p>
-      </div>
-      <button
-        type="button"
-        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-text shadow-sm"
-        [attr.aria-label]="'SHOP.FILTERS' | translate"
-        (click)="openFilters()"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="h-5 w-5" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18M6 12h12M10 19h4" />
-        </svg>
-      </button>
-    </div>
-
-    @if (filtersOpen()) {
-      <button
-        type="button"
-        class="fixed inset-0 z-40 bg-black/40 md:hidden"
-        [attr.aria-label]="'SHOP.FILTERS' | translate"
-        (click)="closeFilters()"
-      ></button>
-    }
-
-    <aside
-      class="w-full shrink-0 md:block md:w-72"
-      [class.max-md:hidden]="!filtersOpen()"
-      [class.max-md:fixed]="filtersOpen()"
-      [class.max-md:inset-y-0]="filtersOpen()"
-      [class.max-md:start-0]="filtersOpen()"
-      [class.max-md:z-50]="filtersOpen()"
-      [class.max-md:w-[min(20rem,88vw)]]="filtersOpen()"
-      [class.max-md:overflow-y-auto]="filtersOpen()"
-      [class.max-md:bg-white]="filtersOpen()"
-      [class.max-md:p-5]="filtersOpen()"
-      [class.max-md:shadow-xl]="filtersOpen()"
-    >
-      <div class="mb-4 flex items-center justify-between md:hidden">
-        <h2 class="text-lg font-bold text-text">{{ 'SHOP.FILTERS' | translate }}</h2>
-        <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-gray" (click)="closeFilters()">
+<app-page-shell [crumbs]="crumbs()">
+  @if (missing()) {
+    <section class="rounded-card border border-border bg-white p-8">
+      <h1 class="text-xl font-semibold tracking-tight text-text">{{ 'SHOP.NOT_FOUND' | translate }}</h1>
+      <a routerLink="/shop" class="mt-4 inline-block text-sm text-text-sub hover:text-primary">{{ 'SHOP.BROWSE' | translate }}</a>
+    </section>
+  } @else {
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-6">
+      <div class="flex items-start justify-between gap-3 md:hidden">
+        <div>
+          <h1 class="text-xl font-semibold tracking-tight text-text">
+            @if (category(); as current) {
+              {{ current.name | categoryLabel: current.nameAr }}
+            } @else {
+              {{ 'SHOP.ALL' | translate }}
+            }
+          </h1>
+          <p class="mt-1 text-sm text-text-sub">{{ products().length }} {{ 'SHOP.PIECES' | translate }}</p>
+        </div>
+        <button
+          type="button"
+          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-text shadow-sm"
+          [attr.aria-label]="'SHOP.FILTERS' | translate"
+          (click)="openFilters()"
+        >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="h-5 w-5" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18M6 12h12M10 19h4" />
           </svg>
         </button>
       </div>
 
-      <div class="hidden md:block">
-        <h1 class="text-xl font-semibold tracking-tight text-text">
-          @if (category(); as current) {
-            {{ current.name | categoryLabel: current.nameAr }}
-          } @else {
-            {{ 'SHOP.ALL' | translate }}
-          }
-        </h1>
-        <p class="mt-1 text-sm text-text-sub">{{ products().length }} {{ 'SHOP.PIECES' | translate }}</p>
-      </div>
-
-      <div class="rounded-card border border-border bg-white p-5 shadow-sm md:mt-6 max-md:border-0 max-md:p-0 max-md:shadow-none">
-        <h2 class="mb-4 hidden text-lg font-bold text-text md:block">{{ 'SHOP.FILTERS' | translate }}</h2>
-
-        <div class="flex flex-col gap-6">
-          <div>
-            <label for="catalog-sort" class="mb-2 block text-sm font-semibold text-text">{{ 'SHOP.SORT_BY' | translate }}</label>
-            <select
-              id="catalog-sort"
-              class="w-full cursor-pointer rounded-lg border border-border bg-surface-gray px-3 py-2.5 text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
-              [value]="sort()"
-              (change)="setSort($any($event.target).value)"
-            >
-              <option value="featured">{{ 'SHOP.FEATURED' | translate }}</option>
-              <option value="price-asc">{{ 'SHOP.PRICE_ASC' | translate }}</option>
-              <option value="price-desc">{{ 'SHOP.PRICE_DESC' | translate }}</option>
-            </select>
-          </div>
-
-          <hr class="border-border" />
-
-          <nav aria-label="Categories">
-            <p class="mb-2 text-sm font-semibold text-text">{{ 'SHOP.CATEGORIES' | translate }}</p>
-            <div class="flex flex-col">
-              <label
-                routerLink="/shop"
-                queryParamsHandling="merge"
-                class="flex cursor-pointer items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-gray"
-                [class.bg-card-pink]="!category()"
-                (click)="closeFilters()"
-              >
-                <input
-                  type="radio"
-                  name="catalog-category"
-                  class="h-4 w-4 accent-primary pointer-events-none"
-                  [checked]="!category()"
-                  tabindex="-1"
-                />
-                <span class="text-sm text-text" [class.font-semibold]="!category()">{{ 'SHOP.ALL_SHORT' | translate }}</span>
-              </label>
-              @for (item of categories(); track item.slug) {
-                <label
-                  [routerLink]="['/category', item.slug]"
-                  queryParamsHandling="merge"
-                  class="flex cursor-pointer items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-gray"
-                  [class.bg-card-pink]="category()?.slug === item.slug"
-                  (click)="closeFilters()"
-                >
-                  <input
-                    type="radio"
-                    name="catalog-category"
-                    class="h-4 w-4 accent-primary pointer-events-none"
-                    [checked]="category()?.slug === item.slug"
-                    tabindex="-1"
-                  />
-                  <span class="text-sm text-text" [class.font-semibold]="category()?.slug === item.slug">
-                    {{ item.name | categoryLabel: item.nameAr }}
-                  </span>
-                </label>
-              }
-            </div>
-          </nav>
-
-          <hr class="border-border" />
-
-          <div>
-            <p class="mb-2 text-sm font-semibold text-text">{{ 'SHOP.OFFERS' | translate }}</p>
-            <label class="flex cursor-pointer items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-gray" [class.bg-card-pink]="saleOnly()">
-              <input
-                type="checkbox"
-                class="h-4 w-4 accent-primary"
-                [checked]="saleOnly()"
-                (change)="toggleSale($any($event.target).checked)"
-              />
-              <span class="text-sm text-text" [class.font-semibold]="saleOnly()">{{ 'SHOP.SALE_ONLY' | translate }}</span>
-            </label>
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <div class="min-w-0 flex-1">
-      <div class="mb-4 flex items-center justify-end gap-2">
+      @if (filtersOpen()) {
         <button
           type="button"
-          class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border"
-          [class.bg-secondary]="viewMode() === 'card'"
-          [class.text-white]="viewMode() === 'card'"
-          [class.text-text]="viewMode() !== 'card'"
-          [attr.aria-label]="'SHOP.GRID' | translate"
-          (click)="setViewMode('card')"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true">
-            <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border"
-          [class.bg-secondary]="viewMode() === 'list'"
-          [class.text-white]="viewMode() === 'list'"
-          [class.text-text]="viewMode() !== 'list'"
-          [attr.aria-label]="'SHOP.LIST' | translate"
-          (click)="setViewMode('list')"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true">
-            <path d="M3 5h18v2H3V5zm0 6h18v2H3v-2zm0 6h18v2H3v-2z" />
-          </svg>
-        </button>
-      </div>
-
-      @if (loading()) {
-        <p class="text-sm text-text-sub">{{ 'SHOP.LOADING' | translate }}</p>
-      } @else if (products().length === 0) {
-        <p class="text-sm text-text-sub">{{ 'SHOP.EMPTY' | translate }}</p>
-      } @else if (viewMode() === 'list') {
-        <div class="flex flex-col gap-4">
-          @for (product of products(); track product.id) {
-            <app-product-card [product]="product" variant="list" />
-          }
-        </div>
-      } @else {
-        <div class="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-3">
-          @for (product of products(); track product.id) {
-            <app-product-card [product]="product" variant="card" />
-          }
-        </div>
+          class="fixed inset-0 z-40 bg-black/40 md:hidden"
+          [attr.aria-label]="'SHOP.FILTERS' | translate"
+          (click)="closeFilters()"
+        ></button>
       }
+
+      <aside
+        class="w-full shrink-0 md:block md:w-[312px]"
+        [class.max-md:hidden]="!filtersOpen()"
+        [class.max-md:fixed]="filtersOpen()"
+        [class.max-md:inset-y-0]="filtersOpen()"
+        [class.max-md:start-0]="filtersOpen()"
+        [class.max-md:z-50]="filtersOpen()"
+        [class.max-md:w-[min(20rem,88vw)]]="filtersOpen()"
+        [class.max-md:overflow-y-auto]="filtersOpen()"
+        [class.max-md:bg-surface-soft]="filtersOpen()"
+        [class.max-md:p-5]="filtersOpen()"
+        [class.max-md:shadow-xl]="filtersOpen()"
+      >
+        <div class="mb-4 flex items-center justify-between md:hidden">
+          <h2 class="text-lg font-semibold text-secondary">{{ 'SHOP.FILTERS' | translate }}</h2>
+          <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-white" (click)="closeFilters()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="h-5 w-5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="mb-4 hidden items-center justify-between md:flex">
+          <h2 class="text-xl font-semibold tracking-tight text-secondary">{{ 'SHOP.FILTERS' | translate }}</h2>
+          <button
+            type="button"
+            class="inline-flex h-6 items-center rounded-full border border-secondary px-3 text-xs font-medium text-secondary"
+            (click)="clearFilters()"
+          >
+            {{ 'SHOP.CLEAR_ALL' | translate }}
+          </button>
+        </div>
+
+        <div class="rounded-[20px] bg-white p-5">
+          <div class="flex flex-col">
+            <button type="button" class="flex w-full items-center justify-between py-1" (click)="toggleSection('category')">
+              <span class="text-lg font-medium text-secondary">{{ 'SHOP.CATEGORY' | translate }}</span>
+              <svg class="h-4 w-4 text-secondary transition" [class.rotate-180]="!sectionOpen().category" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 10 8 6l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            @if (sectionOpen().category) {
+              <div class="mt-4 flex flex-col gap-3">
+                @for (item of visibleCategories(); track item.slug) {
+                  <label class="flex cursor-pointer items-center gap-3">
+                    <input
+                      type="checkbox"
+                      class="h-4 w-4 rounded accent-secondary"
+                      [checked]="category()?.slug === item.slug"
+                      (change)="toggleCategory(item, $any($event.target).checked)"
+                    />
+                    <span class="text-sm text-text">{{ item.name | categoryLabel: item.nameAr }}</span>
+                  </label>
+                }
+                @if (categories().length > 4) {
+                  <button type="button" class="self-start text-sm font-medium text-primary" (click)="toggleShowMore()">
+                    {{ showMoreCategories() ? ('SHOP.SHOW_LESS' | translate) : ('SHOP.SHOW_MORE' | translate) }}
+                  </button>
+                }
+              </div>
+            }
+
+            <hr class="my-5 border-border" />
+
+            <button type="button" class="flex w-full items-center justify-between py-1" (click)="toggleSection('offers')">
+              <span class="text-lg font-medium text-secondary">{{ 'SHOP.OFFERS' | translate }}</span>
+              <svg class="h-4 w-4 text-secondary transition" [class.rotate-180]="!sectionOpen().offers" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 10 8 6l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            @if (sectionOpen().offers) {
+              <label class="mt-4 flex cursor-pointer items-center gap-3">
+                <input
+                  type="checkbox"
+                  class="h-4 w-4 rounded accent-secondary"
+                  [checked]="saleOnly()"
+                  (change)="toggleSale($any($event.target).checked)"
+                />
+                <span class="text-sm text-text">{{ 'SHOP.SALE_ONLY' | translate }}</span>
+              </label>
+            }
+
+            <hr class="my-5 border-border" />
+
+            <button type="button" class="flex w-full items-center justify-between py-1" (click)="toggleSection('rating')">
+              <span class="text-lg font-medium text-secondary">{{ 'SHOP.RATING' | translate }}</span>
+              <svg class="h-4 w-4 text-secondary transition" [class.rotate-180]="!sectionOpen().rating" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 10 8 6l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            @if (sectionOpen().rating) {
+              <div class="mt-4 flex flex-col gap-3">
+                @for (option of ratingOptions; track option.min) {
+                  <label class="flex cursor-pointer items-center justify-between gap-3">
+                    <span class="flex items-center gap-3">
+                      <input
+                        type="checkbox"
+                        class="h-4 w-4 rounded accent-secondary"
+                        [checked]="minRating() === option.min"
+                        (change)="setMinRating(option.min)"
+                      />
+                      <span class="flex items-center gap-1" aria-hidden="true">
+                        @for (star of [1, 2, 3, 4, 5]; track star) {
+                          @if (star <= option.filled) {
+                            <img src="/assets/icons/header/full-Star.svg" alt="" width="16" height="16" />
+                          } @else if (star === option.filled + 1 && option.half) {
+                            <span class="relative inline-flex h-4 w-4">
+                              <img src="/assets/icons/header/empty-Star.svg" alt="" class="h-4 w-4" width="14" height="14" />
+                              <span class="absolute inset-0 overflow-hidden" style="width: 50%">
+                                <img src="/assets/icons/header/full-Star.svg" alt="" class="h-4 w-4 max-w-none" width="16" height="16" />
+                              </span>
+                            </span>
+                          } @else {
+                            <img src="/assets/icons/header/empty-Star.svg" alt="" width="14" height="14" />
+                          }
+                        }
+                      </span>
+                      <span class="text-sm text-text">{{ option.min | number: '1.1-1' }} {{ 'SHOP.AND_UP' | translate }}</span>
+                    </span>
+                    <span class="text-sm text-text-sub">({{ ratingCount(option.min) }})</span>
+                  </label>
+                }
+              </div>
+            }
+
+            <hr class="my-5 border-border" />
+
+            <button type="button" class="flex w-full items-center justify-between py-1" (click)="toggleSection('price')">
+              <span class="text-lg font-medium text-secondary">{{ 'SHOP.PRICE' | translate }}</span>
+              <svg class="h-4 w-4 text-secondary transition" [class.rotate-180]="!sectionOpen().price" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 10 8 6l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            @if (sectionOpen().price) {
+              <div class="mt-5">
+                @if (!priceBounds()) {
+                  <p class="text-sm text-text-sub">{{ 'SHOP.LOADING' | translate }}</p>
+                } @else {
+                <div
+                  #priceTrack
+                  class="price-slider"
+                  (pointerdown)="onPriceTrackDown($event, priceTrack)"
+                  (mousedown)="onPriceTrackDown($event, priceTrack)"
+                  (pointermove)="onPricePointerMove($event)"
+                  (pointerup)="endPriceDrag($event)"
+                  (pointercancel)="endPriceDrag($event)"
+                >
+                  <div class="price-slider-track"></div>
+                  <div
+                    class="price-slider-fill"
+                    [style.inset-inline-start.%]="priceFill().start"
+                    [style.width.%]="priceFill().width"
+                  ></div>
+                  <button
+                    type="button"
+                    class="price-slider-thumb"
+                    [class.price-slider-thumb-active]="priceDrag() === 'from'"
+                    [style.inset-inline-start.%]="priceFill().start"
+                    (pointerdown)="startPriceDrag('from', $event, priceTrack)"
+                    (mousedown)="startPriceDrag('from', $event, priceTrack)"
+                    (pointermove)="onPricePointerMove($event)"
+                    (pointerup)="endPriceDrag($event)"
+                    (pointercancel)="endPriceDrag($event)"
+                  >
+                    <span class="price-slider-value">{{ sliderFrom() }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="price-slider-thumb"
+                    [class.price-slider-thumb-active]="priceDrag() === 'to'"
+                    [style.inset-inline-start.%]="priceFill().end"
+                    (pointerdown)="startPriceDrag('to', $event, priceTrack)"
+                    (mousedown)="startPriceDrag('to', $event, priceTrack)"
+                    (pointermove)="onPricePointerMove($event)"
+                    (pointerup)="endPriceDrag($event)"
+                    (pointercancel)="endPriceDrag($event)"
+                  >
+                    <span class="price-slider-value">{{ sliderTo() }}</span>
+                  </button>
+                </div>
+                <div class="mt-5 flex items-center justify-between gap-3">
+                  <label class="flex min-w-0 items-center gap-2 text-sm font-medium text-secondary">
+                    <span>{{ 'SHOP.FROM' | translate }}</span>
+                    <span class="flex h-10 min-w-[5.5rem] items-center gap-1.5 rounded-full border border-light bg-white px-3">
+                      <span class="text-sm text-text-sub">EGP</span>
+                      <input
+                        type="number"
+                        class="price-input w-12 bg-transparent text-sm text-text outline-none"
+                        [value]="sliderFrom()"
+                        (change)="onPriceFromInput($any($event.target).value)"
+                      />
+                    </span>
+                  </label>
+                  <label class="flex min-w-0 items-center gap-2 text-sm font-medium text-secondary">
+                    <span>{{ 'SHOP.TO' | translate }}</span>
+                    <span class="flex h-10 min-w-[5.5rem] items-center gap-1.5 rounded-full border border-light bg-white px-3">
+                      <span class="text-sm text-text-sub">EGP</span>
+                      <input
+                        type="number"
+                        class="price-input w-12 bg-transparent text-sm text-text outline-none"
+                        [value]="sliderTo()"
+                        (change)="onPriceToInput($any($event.target).value)"
+                      />
+                    </span>
+                  </label>
+                </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="mt-4 inline-flex h-8 items-center rounded-full border border-secondary px-3 text-xs font-medium text-secondary md:hidden"
+          (click)="clearFilters()"
+        >
+          {{ 'SHOP.CLEAR_ALL' | translate }}
+        </button>
+      </aside>
+
+      <div class="min-w-0 flex-1">
+        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <p class="text-sm text-text-sub">
+            {{ 'SHOP.SHOWING_RESULTS' | translate }}
+            <span class="mx-1 font-medium text-text">{{ resultRange() }}</span>
+            {{ 'SHOP.OF' | translate }}
+            <span class="mx-1 font-medium text-text">{{ products().length }}</span>
+            {{ 'SHOP.TOTAL_RESULTS' | translate }}
+          </p>
+          <div class="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+            <div class="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial">
+              <svg class="hidden h-6 w-6 shrink-0 text-text sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path stroke-linecap="round" d="M7 7h10M7 12h6M7 17h10M4 7h.01M4 12h.01M4 17h.01" />
+              </svg>
+              <span class="hidden shrink-0 text-sm text-text-sub sm:inline">{{ 'SHOP.SORT_BY' | translate }}</span>
+              <select
+                class="h-8 min-w-0 flex-1 cursor-pointer rounded-full border border-light bg-white px-3 text-xs text-text outline-none sm:flex-initial sm:px-4"
+                [value]="sort()"
+                (change)="setSort($any($event.target).value)"
+              >
+                <option value="featured">{{ 'SHOP.RECOMMENDED' | translate }}</option>
+                <option value="price-asc">{{ 'SHOP.PRICE_ASC' | translate }}</option>
+                <option value="price-desc">{{ 'SHOP.PRICE_DESC' | translate }}</option>
+              </select>
+            </div>
+            <div class="flex h-10 shrink-0 items-center rounded-full bg-white p-1">
+              <button
+                type="button"
+                class="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs sm:px-3"
+                [class.bg-secondary]="viewMode() === 'card'"
+                [class.text-white]="viewMode() === 'card'"
+                [class.text-text]="viewMode() !== 'card'"
+                (click)="setViewMode('card')"
+              >
+                <svg class="h-3 w-3" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                  <path d="M0 0h5v5H0V0zm7 0h5v5H7V0zM0 7h5v5H0V7zm7 0h5v5H7V7z" />
+                </svg>
+                {{ 'SHOP.CARD' | translate }}
+              </button>
+              <button
+                type="button"
+                class="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs sm:px-3"
+                [class.bg-secondary]="viewMode() === 'list'"
+                [class.text-white]="viewMode() === 'list'"
+                [class.text-text]="viewMode() !== 'list'"
+                (click)="setViewMode('list')"
+              >
+                <svg class="h-3 w-3" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                  <path d="M0 1h12v2H0V1zm0 4h12v2H0V5zm0 4h12v2H0V9z" />
+                </svg>
+                {{ 'SHOP.LIST' | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        @if (loading()) {
+          <p class="text-sm text-text-sub">{{ 'SHOP.LOADING' | translate }}</p>
+        } @else if (products().length === 0) {
+          <div class="flex flex-col items-center rounded-[20px] bg-white px-6 py-16 text-center">
+            <span class="flex h-16 w-16 items-center justify-center rounded-full bg-surface-soft text-secondary">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-7 w-7" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z" />
+              </svg>
+            </span>
+            <h2 class="mt-5 text-lg font-semibold tracking-tight text-secondary">{{ 'SHOP.EMPTY' | translate }}</h2>
+            <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-text-sub">{{ 'SHOP.EMPTY_HINT' | translate }}</p>
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                class="inline-flex h-11 items-center justify-center rounded-pill bg-secondary px-6 text-sm font-medium text-white"
+                (click)="clearFilters()"
+              >
+                {{ 'SHOP.CLEAR_ALL' | translate }}
+              </button>
+              <a
+                routerLink="/shop"
+                class="inline-flex h-11 items-center justify-center rounded-pill border border-secondary px-6 text-sm font-medium text-secondary"
+              >
+                {{ 'SHOP.BROWSE' | translate }}
+              </a>
+            </div>
+          </div>
+        } @else if (viewMode() === 'list') {
+          <div class="flex flex-col gap-4">
+            @for (product of pagedProducts(); track product.id) {
+              <app-product-card [product]="product" variant="list" />
+            }
+          </div>
+        } @else {
+          <div class="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-3">
+            @for (product of pagedProducts(); track product.id) {
+              <app-product-card [product]="product" variant="card" />
+            }
+          </div>
+        }
+
+        @if (!loading() && products().length > 0) {
+          <div class="mt-8 flex justify-center md:mt-10">
+            <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="setPage($event)" />
+          </div>
+        }
+      </div>
     </div>
-  </div>
-}
+  }
+</app-page-shell>

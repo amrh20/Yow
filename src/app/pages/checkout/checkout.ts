@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
 import { CustomerAuthService } from '../../auth/customer-auth.service';
 import { CartService } from '../../cart/cart.service';
 import { CheckoutService, GuestCheckoutPayload, UserCheckoutPayload } from '../../cart/checkout.service';
@@ -16,7 +17,7 @@ import { ToastService } from '../../ui/toast.service';
 
 @Component({
   selector: 'app-checkout',
-  imports: [DecimalPipe, RouterLink, ReactiveFormsModule, TranslatePipe, ProductLabelPipe, TokenLabelPipe, CitySelectComponent],
+  imports: [DecimalPipe, RouterLink, ReactiveFormsModule, TranslatePipe, ProductLabelPipe, TokenLabelPipe, CitySelectComponent, PageShellComponent],
   templateUrl: './checkout.html',
 })
 export class CheckoutComponent implements OnInit {
@@ -28,6 +29,7 @@ export class CheckoutComponent implements OnInit {
   private readonly checkout = inject(CheckoutService);
   private readonly toast = inject(ToastService);
 
+  readonly crumbs: PageCrumb[] = [{ labelKey: 'NAV.CART', link: '/cart' }, { labelKey: 'CHECKOUT.TITLE' }];
   readonly items = this.cart.items;
   readonly summary = this.cart.summary;
 

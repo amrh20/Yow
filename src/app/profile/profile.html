@@ -1,11 +1,12 @@
+<app-page-shell [crumbs]="crumbs">
 <div class="space-y-8">
   <section>
     <div class="flex items-center justify-between gap-4">
-      <h1 class="text-xl font-semibold tracking-tight">{{ 'PROFILE.TITLE' | translate }}</h1>
+      <h1 class="text-xl font-semibold tracking-tight text-secondary">{{ 'PROFILE.TITLE' | translate }}</h1>
       @if (user()) {
         <button
           type="button"
-          class="h-9 rounded-md border border-gray-200 px-3 text-sm text-gray-500 hover:text-gray-800"
+          class="inline-flex h-10 items-center rounded-full border border-border px-4 text-sm font-medium text-text-sub transition hover:border-secondary hover:text-secondary"
           (click)="logout()"
         >
           {{ 'PROFILE.SIGN_OUT' | translate }}
@@ -14,25 +15,25 @@
     </div>
 
     @if (user()) {
-      <div class="mt-6 flex gap-6 border-b border-black/10">
+      <div class="mt-6 flex gap-6 border-b border-border">
         <button
           type="button"
-          class="pb-3 text-sm font-medium"
-          [class.border-b-2]="activeTab === 'details'"
-          [class.border-red-600]="activeTab === 'details'"
-          [class.text-black]="activeTab === 'details'"
-          [class.text-black/45]="activeTab !== 'details'"
+          class="border-b-2 pb-3 text-sm font-semibold"
+          [class.border-primary]="activeTab === 'details'"
+          [class.text-secondary]="activeTab === 'details'"
+          [class.border-transparent]="activeTab !== 'details'"
+          [class.text-text-sub]="activeTab !== 'details'"
           (click)="showTab('details')"
         >
           {{ 'PROFILE.TAB_DETAILS' | translate }}
         </button>
         <button
           type="button"
-          class="pb-3 text-sm font-medium"
-          [class.border-b-2]="activeTab === 'orders'"
-          [class.border-red-600]="activeTab === 'orders'"
-          [class.text-black]="activeTab === 'orders'"
-          [class.text-black/45]="activeTab !== 'orders'"
+          class="border-b-2 pb-3 text-sm font-semibold"
+          [class.border-primary]="activeTab === 'orders'"
+          [class.text-secondary]="activeTab === 'orders'"
+          [class.border-transparent]="activeTab !== 'orders'"
+          [class.text-text-sub]="activeTab !== 'orders'"
           (click)="showTab('orders')"
         >
           {{ 'PROFILE.TAB_ORDERS' | translate }}
@@ -42,26 +43,26 @@
 
     @if (activeTab === 'details') {
     @if (user(); as account) {
-      <div class="mt-6 rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+      <div class="mt-6 rounded-[28px] border border-border bg-white p-6 shadow-sm">
         <div class="flex items-center gap-4">
-          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-50 text-sm font-semibold text-red-600">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-card-pink text-sm font-semibold text-primary">
             {{ userInitials }}
           </div>
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">{{ 'PROFILE.NAME' | translate }}</p>
-            <p class="text-lg font-medium text-gray-900">{{ account.fullName }}</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-text-sub">{{ 'PROFILE.NAME' | translate }}</p>
+            <p class="text-lg font-medium text-text">{{ account.fullName }}</p>
           </div>
         </div>
         <div class="mt-6">
-          <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">{{ 'PROFILE.MOBILE' | translate }}</p>
-          <p class="text-lg font-medium text-gray-900">{{ account.mobileNumber }}</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-text-sub">{{ 'PROFILE.MOBILE' | translate }}</p>
+          <p class="text-lg font-medium text-text">{{ account.mobileNumber }}</p>
         </div>
       </div>
     } @else {
-      <p class="mt-4 text-sm text-black/60">{{ 'PROFILE.GUEST' | translate }}</p>
+      <p class="mt-4 text-sm text-text-sub">{{ 'PROFILE.GUEST' | translate }}</p>
       <a
         routerLink="/login"
-        class="mt-6 inline-flex h-11 items-center rounded-md bg-primary px-5 text-sm font-medium text-white"
+        class="mt-6 inline-flex h-11 items-center rounded-full bg-secondary px-6 text-sm font-medium text-white transition hover:bg-secondary/90"
       >
         {{ 'AUTH.SIGN_IN' | translate }}
       </a>
@@ -70,32 +71,32 @@
 
     @if (activeTab === 'orders') {
       @if (ordersLoading()) {
-        <p class="mt-6 text-sm text-black/50">{{ 'PROFILE.ORDERS_LOADING' | translate }}</p>
+        <p class="mt-6 text-sm text-text-sub">{{ 'PROFILE.ORDERS_LOADING' | translate }}</p>
       } @else if (ordersError()) {
-        <p class="mt-6 text-sm text-black/50">{{ 'PROFILE.ORDERS_ERROR' | translate }}</p>
+        <p class="mt-6 text-sm text-error">{{ 'PROFILE.ORDERS_ERROR' | translate }}</p>
       } @else if (orders().length === 0) {
-        <p class="mt-6 text-sm text-black/50">{{ 'PROFILE.ORDERS_EMPTY' | translate }}</p>
+        <p class="mt-6 text-sm text-text-sub">{{ 'PROFILE.ORDERS_EMPTY' | translate }}</p>
       } @else {
-        <div class="mt-6 overflow-x-auto">
+        <div class="mt-6 overflow-x-auto rounded-[28px] border border-border bg-white px-5 py-2 shadow-sm">
           <table class="w-full text-left text-sm">
-            <thead class="text-xs tracking-wide text-black/45">
+            <thead class="text-xs tracking-wide text-text-sub">
               <tr>
-                <th class="pb-3 font-medium">{{ 'PROFILE.ORDER_ID' | translate }}</th>
-                <th class="pb-3 font-medium">{{ 'PROFILE.ORDER_DATE' | translate }}</th>
-                <th class="pb-3 font-medium">{{ 'PROFILE.ORDER_TOTAL' | translate }}</th>
-                <th class="pb-3 font-medium">{{ 'PROFILE.ORDER_STATUS' | translate }}</th>
-                <th class="pb-3 font-medium"></th>
+                <th class="py-3 font-medium">{{ 'PROFILE.ORDER_ID' | translate }}</th>
+                <th class="py-3 font-medium">{{ 'PROFILE.ORDER_DATE' | translate }}</th>
+                <th class="py-3 font-medium">{{ 'PROFILE.ORDER_TOTAL' | translate }}</th>
+                <th class="py-3 font-medium">{{ 'PROFILE.ORDER_STATUS' | translate }}</th>
+                <th class="py-3 font-medium"></th>
               </tr>
             </thead>
             <tbody>
               @for (order of orders(); track order.id) {
-                <tr class="border-t border-black/10">
-                  <td class="py-3 font-medium">{{ order.trackOrderId || order.orderNumber || order.id }}</td>
-                  <td class="py-3">{{ order.createdAt ? (order.createdAt | date: 'mediumDate') : '—' }}</td>
-                  <td class="py-3">EGP {{ (order.total ?? 0) | number: '1.0-0' }}</td>
+                <tr class="border-t border-border">
+                  <td class="py-3 font-medium text-text">{{ order.trackOrderId || order.orderNumber || order.id }}</td>
+                  <td class="py-3 text-text">{{ order.createdAt ? (order.createdAt | date: 'mediumDate') : '—' }}</td>
+                  <td class="py-3 font-medium text-secondary">EGP {{ (order.total ?? 0) | number: '1.0-0' }}</td>
                   <td class="py-3">
                     <span
-                      class="rounded-full px-2 py-1 text-xs font-semibold uppercase"
+                      class="rounded-full px-2.5 py-1 text-xs font-semibold uppercase"
                       [ngClass]="getStatusClass(order.status)"
                     >
                       {{ order.status }}
@@ -105,7 +106,7 @@
                     <a
                       [routerLink]="['/track', order.id]"
                       [queryParams]="{ phone: user()?.mobileNumber }"
-                      class="text-sm font-medium text-red-600"
+                      class="text-sm font-medium text-primary hover:underline"
                     >
                       {{ 'PROFILE.VIEW_DETAILS' | translate }}
                     </a>
@@ -119,7 +120,8 @@
     }
   </section>
 
-  @if (activeTab === 'details') {
+  @if (activeTab === 'details' && user()) {
     <app-address-list />
   }
 </div>
+</app-page-shell>

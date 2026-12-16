@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
+import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
 import { CustomerAuthService } from '../../auth/customer-auth.service';
 import { AssetUrlPipe } from '../../core/assets/asset-url.pipe';
 import { RealtimeService } from '../../core/realtime/realtime.service';
@@ -28,6 +29,7 @@ type OrderPhase = TimelineStep | 'CANCELLED';
     TranslatePipe,
     ProductLabelPipe,
     AssetUrlPipe,
+    PageShellComponent,
     ReviewModalComponent,
   ],
   templateUrl: './order-details.html',
@@ -39,6 +41,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
   private readonly realtime = inject(RealtimeService);
   private statusSubscription: Subscription | null = null;
 
+  readonly crumbs: PageCrumb[] = [{ labelKey: 'TRACK.TITLE', link: '/track' }, { labelKey: 'TRACK.DETAILS' }];
   readonly steps = TIMELINE_STEPS;
   readonly loading = signal(true);
   readonly missing = signal(false);

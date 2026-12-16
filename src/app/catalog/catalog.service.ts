@@ -118,6 +118,7 @@ export interface StoreProductListItem {
 
 interface StoreProductListResponse {
   items: StoreProductListItem[];
+  facets?: CatalogFacets;
 }
 
 interface StoreProductDetailResponse {
@@ -154,12 +155,21 @@ interface StoreProductDetailResponse {
 
 export type ProductSort = 'featured' | 'price_asc' | 'price_desc';
 
+export interface CatalogFacets {
+  minPrice: number;
+  maxPrice: number;
+  ratings: Array<{ min: number; count: number }>;
+}
+
 export interface ProductListQuery {
   category?: string | null;
   sort?: ProductSort;
   saleOnly?: boolean;
   promotionsOnly?: boolean;
   limit?: number;
+  minRating?: number | null;
+  minPrice?: number | null;
+  maxPrice?: number | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -169,6 +179,7 @@ export class CatalogService {
   private readonly productCache = signal<Map<string, ProductDetail>>(new Map());
 
   readonly categories = this.categoriesSignal.asReadonly();
+  readonly productFacets = signal<CatalogFacets | null>(null);
 
   loadCategories(): Observable<Category[]> {
     return this.http.get<StoreCategoryResponse[]>(`${environment.apiUrl}/store/categories`).pipe(
@@ -208,10 +219,39 @@ export class CatalogService {
     if (query.limit) {
       params = params.set('limit', String(query.limit));
     }
+    if (query.minRating != null) {
+      params = params.set('minRating', String(query.minRating));
+    }
+    if (query.minPrice != null) {
+      params = params.set('minPrice', String(query.minPrice));
+    }
+    if (query.maxPrice != null) {
+      params = params.set('maxPrice', String(query.maxPrice));
+    }
 
     return this.http
       .get<StoreProductListResponse>(`${environment.apiUrl}/store/products`, { params })
-      .pipe(map((response) => response.items.map((item) => this.toListProduct(item))));
+      .pipe(
+        tap((response) => {
+          if (!response.facets) {
+            return;
+          }
+          if (query.limit) {
+            return;
+          }
+          const prev = this.productFacets();
+          const keepBounds =
+            prev != null &&
+            prev.maxPrice > prev.minPrice &&
+            (query.minPrice != null || query.maxPrice != null);
+          this.productFacets.set({
+            minPrice: keepBounds ? prev.minPrice : response.facets.minPrice,
+            maxPrice: keepBounds ? prev.maxPrice : response.facets.maxPrice,
+            ratings: response.facets.ratings,
+          });
+        }),
+        map((response) => response.items.map((item) => this.toListProduct(item))),
+      );
   }
 
   getProduct(id: string): Observable<ProductDetail> {
@@ -259,7 +299,11 @@ export class CatalogService {
     }));
     return {
       ...product,
-      hasVariants: item.hasVariants === true || variantGroups.length > 0 || combinations.length > 0,
+      hasVariants:
+        item.hasVariants === true ||
+        variantGroups.some((group) => group.options.length > 1) ||
+        variantGroups.length > 1 ||
+        combinations.length > 1,
       variantGroups,
       combinations,
     };

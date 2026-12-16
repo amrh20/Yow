@@ -67,7 +67,7 @@
       <span class="sr-only">{{ 'REVIEWS.COMMENT' | translate }}</span>
       <textarea
         rows="4"
-        class="w-full resize-none rounded-lg border border-black/15 bg-white px-3 py-2.5 text-sm text-black outline-none transition placeholder:text-black/35 focus:border-black/40"
+        class="w-full resize-none rounded-[20px] border border-light bg-white px-4 py-3 text-sm text-text outline-none transition placeholder:text-text-sub focus:border-secondary"
         [placeholder]="'REVIEWS.COMMENT_PLACEHOLDER' | translate"
         [ngModel]="comment()"
         (ngModelChange)="comment.set($event)"

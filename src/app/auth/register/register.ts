@@ -3,16 +3,18 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
 import { CustomerProfileService } from '../../profile/customer-profile.service';
 import { WishlistService } from '../../wishlist/wishlist.service';
 import { CustomerAuthService } from '../customer-auth.service';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PageShellComponent],
   templateUrl: './register.html',
 })
 export class RegisterComponent {
+  readonly crumbs: PageCrumb[] = [{ labelKey: 'AUTH.CREATE' }];
   private readonly auth = inject(CustomerAuthService);
   private readonly profile = inject(CustomerProfileService);
   private readonly wishlist = inject(WishlistService);

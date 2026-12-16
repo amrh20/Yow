@@ -1,14 +1,15 @@
-<section class="">
-  <h1 class="text-2xl font-semibold tracking-tight">{{ 'TRACK.TITLE' | translate }}</h1>
-  <p class="mt-2 text-sm text-black/55">{{ 'TRACK.HINT' | translate }}</p>
+<app-page-shell [crumbs]="crumbs">
+<section>
+  <h1 class="text-2xl font-semibold tracking-tight text-secondary">{{ 'TRACK.TITLE' | translate }}</h1>
+  <p class="mt-2 text-sm text-text-sub">{{ 'TRACK.HINT' | translate }}</p>
 
   @if (activeOrder(); as activeOrder) {
-    <div class="mb-8 mt-8 flex flex-col gap-4 rounded-xl border border-blue-100 bg-blue-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="mb-8 mt-8 flex flex-col gap-4 rounded-[20px] border border-border bg-card-blue p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="text-sm font-semibold text-blue-950">
+        <p class="text-sm font-semibold text-secondary">
           {{ 'TRACK.ACTIVE' | translate }} #{{ orderRef(activeOrder) }}
         </p>
-        <p class="mt-1 text-sm text-blue-900/80">
+        <p class="mt-1 text-sm text-text">
           {{ 'TRACK.TOTAL' | translate }}: EGP {{ (activeOrder.total ?? 0) | number: '1.0-0' }}
           · {{ activeOrder.status }}
         </p>
@@ -17,7 +18,7 @@
         <a
           [routerLink]="['/track', orderRef(activeOrder)]"
           [queryParams]="{ phone: form.controls.phone.value }"
-          class="inline-flex h-10 items-center justify-center rounded-md bg-blue-700 px-4 text-sm font-medium text-white"
+          class="inline-flex h-10 items-center justify-center rounded-full bg-secondary px-5 text-sm font-medium text-white"
         >
           {{ 'TRACK.TRACK_ORDER' | translate }}
         </a>
@@ -25,32 +26,32 @@
     </div>
   }
 
-  <form class="mt-8 space-y-4 rounded-xl border border-black/10 bg-white p-6" [formGroup]="form" (ngSubmit)="submit()">
+  <form class="mt-8 space-y-4 rounded-[28px] border border-border bg-white p-6 shadow-sm" [formGroup]="form" (ngSubmit)="submit()">
     <label class="block">
-      <span class="text-sm text-black/70">{{ 'TRACK.ORDER_ID' | translate }}</span>
+      <span class="text-sm font-medium text-text">{{ 'TRACK.ORDER_ID' | translate }}</span>
       <input
         type="text"
         formControlName="orderId"
-        class="mt-1.5 h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+        class="mt-1.5 h-12 w-full rounded-full border border-light bg-white px-4 text-sm text-text outline-none placeholder:text-text-sub focus:border-secondary"
       />
       @if (form.controls.orderId.touched && form.controls.orderId.hasError('required')) {
-        <p class="mt-1 text-xs text-red-600">{{ 'CHECKOUT.FIELD_REQUIRED' | translate }}</p>
+        <p class="mt-1 text-xs text-error">{{ 'CHECKOUT.FIELD_REQUIRED' | translate }}</p>
       }
     </label>
     <label class="block">
-      <span class="text-sm text-black/70">{{ 'TRACK.PHONE' | translate }}</span>
+      <span class="text-sm font-medium text-text">{{ 'TRACK.PHONE' | translate }}</span>
       <input
         type="text"
         formControlName="phone"
-        class="mt-1.5 h-11 w-full rounded-md border border-black/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-black"
+        class="mt-1.5 h-12 w-full rounded-full border border-light bg-white px-4 text-sm text-text outline-none placeholder:text-text-sub focus:border-secondary"
       />
       @if (form.controls.phone.touched && form.controls.phone.hasError('required')) {
-        <p class="mt-1 text-xs text-red-600">{{ 'CHECKOUT.FIELD_REQUIRED' | translate }}</p>
+        <p class="mt-1 text-xs text-error">{{ 'CHECKOUT.FIELD_REQUIRED' | translate }}</p>
       }
     </label>
     <button
       type="submit"
-      class="h-11 w-full rounded-md bg-primary text-sm font-medium text-white disabled:opacity-50 sm:w-auto sm:px-8"
+      class="inline-flex h-11 w-full items-center justify-center rounded-full bg-secondary text-sm font-medium text-white transition hover:bg-secondary/90 disabled:cursor-not-allowed disabled:bg-light disabled:text-muted sm:w-auto sm:px-8"
       [disabled]="loading()"
     >
       {{ 'TRACK.SUBMIT' | translate }}
@@ -58,9 +59,10 @@
   </form>
 
   @if (notFound()) {
-    <p class="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    <p class="mt-6 rounded-[20px] border border-error/20 bg-error/10 px-4 py-3 text-sm text-error">
       {{ 'TRACK.NOT_FOUND' | translate }}
     </p>
   }
 
 </section>
+</app-page-shell>

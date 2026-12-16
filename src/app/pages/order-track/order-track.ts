@@ -4,12 +4,13 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
 import { CustomerAuthService } from '../../auth/customer-auth.service';
 import { ActiveOrder, OrderTrackingService, RECENT_ORDER_KEY } from '../../orders/order-tracking.service';
 
 @Component({
   selector: 'app-order-track',
-  imports: [DecimalPipe, ReactiveFormsModule, TranslatePipe, RouterLink],
+  imports: [DecimalPipe, ReactiveFormsModule, TranslatePipe, RouterLink, PageShellComponent],
   templateUrl: './order-track.html',
 })
 export class OrderTrackComponent implements OnInit {
@@ -18,6 +19,7 @@ export class OrderTrackComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
 
+  readonly crumbs: PageCrumb[] = [{ labelKey: 'TRACK.TITLE' }];
   readonly loading = signal(false);
   readonly notFound = signal(false);
   readonly activeOrder = signal<ActiveOrder | null>(null);

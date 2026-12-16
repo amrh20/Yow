@@ -1,3 +1,4 @@
+<app-page-shell [crumbs]="crumbs">
 <div class="min-h-[50vh]">
   <h1 class="mb-6 text-2xl font-bold tracking-tight text-gray-900">{{ 'WISHLIST.TITLE' | translate }}</h1>
 
@@ -37,7 +38,7 @@
       </a>
     </div>
   } @else {
-    <div class="grid grid-cols-2 gap-6 md:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
       @for (product of products(); track product.id) {
         <app-product-card [product]="product" />
       }
@@ -53,3 +54,4 @@
     </div>
   }
 </div>
+</app-page-shell>

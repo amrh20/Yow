@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, map } from 'rxjs';
 
@@ -26,6 +26,7 @@ export class LocationService {
     location: null,
     permission: 'unknown',
   });
+  private readonly forcePrompt = signal(false);
 
   readonly state$ = this.stateSubject.asObservable();
   readonly location = toSignal(this.state$.pipe(map((state) => state.location)), {
@@ -34,9 +35,11 @@ export class LocationService {
   readonly permission = toSignal(this.state$.pipe(map((state) => state.permission)), {
     initialValue: 'unknown' as LocationPermission,
   });
-  readonly showPrompt = toSignal(
-    this.state$.pipe(map((state) => state.permission === 'unknown' && state.location === null)),
-    { initialValue: false },
+  /** Auto on first visit, or when the header location control opens the dialog. */
+  readonly showPrompt = computed(
+    () =>
+      this.forcePrompt() ||
+      (this.permission() === 'unknown' && this.location() === null),
   );
 
   constructor() {
@@ -50,9 +53,15 @@ export class LocationService {
     }
   }
 
+  /** Opens the location permission dialog (e.g. from the header). */
+  openPrompt(): void {
+    this.forcePrompt.set(true);
+  }
+
   askForLocation(): void {
     if (!navigator.geolocation) {
       this.patch({ permission: 'denied' });
+      this.forcePrompt.set(false);
       return;
     }
 
@@ -60,7 +69,10 @@ export class LocationService {
       (position) => {
         void this.applyPosition(position.coords.latitude, position.coords.longitude);
       },
-      () => this.patch({ permission: 'denied' }),
+      () => {
+        this.patch({ permission: 'denied' });
+        this.forcePrompt.set(false);
+      },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
   }
@@ -106,6 +118,7 @@ export class LocationService {
   }
 
   dismissPrompt(): void {
+    this.forcePrompt.set(false);
     localStorage.setItem(DISMISS_KEY, '1');
     this.patch({ permission: 'dismissed' });
   }
@@ -121,6 +134,7 @@ export class LocationService {
       location: { lat, lng, addressString },
       permission: 'granted',
     });
+    this.forcePrompt.set(false);
     this.saveLocationToStorage();
   }
 

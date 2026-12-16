@@ -93,11 +93,8 @@ export class HomeComponent {
       error: () => this.promotionalProducts.set([]),
     });
 
-    this.catalog.listProducts({ limit: 6 }).subscribe({
-      next: (items) => {
-        const recent = items.filter((item) => item.isNewProduct).slice(0, 6);
-        this.recentProducts.set(recent.length > 0 ? recent : items.slice(0, 6));
-      },
+    this.catalog.listProducts({ limit: 5 }).subscribe({
+      next: (items) => this.recentProducts.set(items.slice(0, 5)),
       error: () => this.recentProducts.set([]),
     });
 

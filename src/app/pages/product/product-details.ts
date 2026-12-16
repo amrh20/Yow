@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -6,6 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
+import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
 import { CartService } from '../../cart/cart.service';
 import { PackingService } from '../../ui/packing.service';
 import { CatalogService, ProductDetail } from '../../catalog/catalog.service';
@@ -17,15 +18,16 @@ import { WishlistService } from '../../wishlist/wishlist.service';
 @Component({
   selector: 'app-product-details',
   imports: [
-    DatePipe,
     DecimalPipe,
     FormsModule,
     RouterLink,
     TranslatePipe,
     ProductLabelPipe,
     TokenLabelPipe,
+    PageShellComponent,
   ],
   templateUrl: './product-details.html',
+  styleUrl: './product-details.scss',
 })
 export class ProductDetailsComponent {
   private readonly catalog = inject(CatalogService);
@@ -62,6 +64,7 @@ export class ProductDetailsComponent {
 
   readonly formRating = signal(0);
   readonly formHoverRating = signal(0);
+  readonly formTitle = signal('');
   readonly formComment = signal('');
   readonly formSubmitting = signal(false);
   readonly loadingMore = signal(false);
@@ -69,7 +72,7 @@ export class ProductDetailsComponent {
   readonly stars = [1, 2, 3, 4, 5] as const;
   readonly breakdownStars = [5, 4, 3, 2, 1] as const;
   readonly detailTab = signal<'description' | 'reviews'>('description');
-  readonly openPanel = signal<'benefits' | 'details' | 'more' | null>('benefits');
+  readonly openPanel = signal<'benefits' | 'more' | null>(null);
   readonly thumbStart = signal(0);
   private readonly pageSize = 10;
   private readonly visibleThumbCount = 4;
@@ -85,6 +88,21 @@ export class ProductDetailsComponent {
         category.slug.trim().toLowerCase() === name,
     );
     return match?.slug ?? null;
+  });
+
+  readonly crumbs = computed<PageCrumb[]>(() => {
+    const item = this.product();
+    const items: PageCrumb[] = [{ labelKey: 'NAV.SHOP', link: '/shop' }];
+    if (item?.category) {
+      items.push({
+        label: item.category,
+        link: this.categorySlug() ? ['/category', this.categorySlug()] : undefined,
+      });
+    }
+    if (item) {
+      items.push({ label: item.name, labelAr: item.nameAr });
+    }
+    return items;
   });
 
   readonly favorite = computed(() => {
@@ -257,14 +275,17 @@ export class ProductDetailsComponent {
     this.detailTab.set(tab);
   }
 
-  togglePanel(panel: 'benefits' | 'details' | 'more'): void {
+  togglePanel(panel: 'benefits' | 'more'): void {
     this.openPanel.update((current) => (current === panel ? null : panel));
   }
 
   scrollThumbs(direction: -1 | 1): void {
-    const total = this.product()?.images.length ?? 0;
-    const maxStart = Math.max(0, total - this.visibleThumbCount);
-    this.thumbStart.update((start) => Math.min(maxStart, Math.max(0, start + direction)));
+    const images = this.product()?.images ?? [];
+    if (images.length <= 1) {
+      return;
+    }
+    const next = (this.activeIndex() + direction + images.length) % images.length;
+    this.selectImage(next);
   }
 
   selectImage(index: number): void {
@@ -273,6 +294,13 @@ export class ProductDetailsComponent {
       return;
     }
     this.activeIndex.set(index);
+    const maxStart = Math.max(0, current.images.length - this.visibleThumbCount);
+    const start = this.thumbStart();
+    if (index < start) {
+      this.thumbStart.set(index);
+    } else if (index >= start + this.visibleThumbCount) {
+      this.thumbStart.set(Math.min(maxStart, index - this.visibleThumbCount + 1));
+    }
   }
 
   selectOption(groupName: string, value: string): void {
@@ -368,6 +396,61 @@ export class ProductDetailsComponent {
     return star <= Math.round(rating);
   }
 
+  localizedDescription(item: ProductDetail): string {
+    const lang = document.documentElement.lang || 'en';
+    if (lang.startsWith('ar')) {
+      return item.descriptionAr || item.description || '';
+    }
+    return item.description || item.descriptionAr || '';
+  }
+
+  descriptionDetails(item: ProductDetail): string {
+    const { details } = this.parseDescription(this.localizedDescription(item));
+    return details;
+  }
+
+  descriptionBenefits(item: ProductDetail): string[] {
+    return this.parseDescription(this.localizedDescription(item)).benefits;
+  }
+
+  descriptionMore(item: ProductDetail): string {
+    return this.parseDescription(this.localizedDescription(item)).more;
+  }
+
+  reviewHeading(comment: string): string {
+    if (!comment) {
+      return '';
+    }
+    const [title] = comment.split(/\n\n+/);
+    return comment.includes('\n\n') ? title.trim() : '';
+  }
+
+  reviewBody(comment: string): string {
+    if (!comment) {
+      return '';
+    }
+    if (!comment.includes('\n\n')) {
+      return comment.trim();
+    }
+    const parts = comment.split(/\n\n+/);
+    return parts.slice(1).join('\n\n').trim();
+  }
+
+  relativeReviewDate(value: string): string {
+    const then = new Date(value).getTime();
+    if (!Number.isFinite(then)) {
+      return '';
+    }
+    const days = Math.max(0, Math.floor((Date.now() - then) / (1000 * 60 * 60 * 24)));
+    if (days <= 0) {
+      return this.translate.instant('REVIEWS.TODAY');
+    }
+    if (days === 1) {
+      return this.translate.instant('REVIEWS.YESTERDAY');
+    }
+    return this.translate.instant('REVIEWS.DAYS_AGO', { days });
+  }
+
   loadMoreReviews(): void {
     const id = this.product()?.id;
     if (!id || this.loadingMore() || !this.hasMoreReviews()) {
@@ -384,7 +467,9 @@ export class ProductDetailsComponent {
     }
 
     this.formSubmitting.set(true);
-    const comment = this.formComment().trim();
+    const title = this.formTitle().trim();
+    const body = this.formComment().trim();
+    const comment = [title, body].filter(Boolean).join('\n\n');
     const orderId = this.eligibleOrderId();
 
     this.reviewsApi
@@ -401,6 +486,7 @@ export class ProductDetailsComponent {
           this.canReview.set(false);
           this.eligibleOrderId.set(null);
           this.formRating.set(0);
+          this.formTitle.set('');
           this.formComment.set('');
           this.formSubmitting.set(false);
           this.toast.showMessage(this.translate.instant('REVIEWS.SUCCESS'));
@@ -499,10 +585,33 @@ export class ProductDetailsComponent {
     this.eligibleOrderId.set(null);
     this.formRating.set(0);
     this.formHoverRating.set(0);
+    this.formTitle.set('');
     this.formComment.set('');
     this.formSubmitting.set(false);
     this.reviewsLoading.set(false);
     this.loadingMore.set(false);
+  }
+
+  private parseDescription(text: string): { details: string; benefits: string[]; more: string } {
+    const lines = text
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const benefits: string[] = [];
+    const paragraphs: string[] = [];
+    for (const line of lines) {
+      const bullet = line.match(/^[-•*]\s+(.*)$/);
+      if (bullet?.[1]) {
+        benefits.push(bullet[1]);
+      } else {
+        paragraphs.push(line);
+      }
+    }
+    return {
+      details: paragraphs[0] ?? '',
+      benefits,
+      more: paragraphs.slice(1).join('\n\n'),
+    };
   }
 
   private defaultSelection(product: ProductDetail): Record<string, string> {

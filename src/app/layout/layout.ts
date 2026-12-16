@@ -113,6 +113,6 @@ export class LayoutComponent implements OnInit {
   }
 
   openLocationPicker(): void {
-    this.location.askForLocation();
+    this.location.openPrompt();
   }
 }

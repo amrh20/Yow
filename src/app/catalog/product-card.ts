@@ -58,6 +58,19 @@ export class ProductCardComponent {
     this.wishlist.toggleFavorite(productId);
   }
 
+  /** True when the shopper should open the PDP to pick options. */
+  get hasSelectableVariants(): boolean {
+    const product = this.product();
+    if (product.hasVariants === true) {
+      return true;
+    }
+    const groups = product.variantGroups ?? [];
+    if (groups.some((group) => group.options.length > 1) || groups.length > 1) {
+      return true;
+    }
+    return (product.combinations?.length ?? 0) > 1;
+  }
+
   onAddToCart(event: Event): void {
     event.stopPropagation();
     event.preventDefault();

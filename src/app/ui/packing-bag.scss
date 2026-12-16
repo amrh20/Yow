@@ -17,7 +17,7 @@
 .packing-bag {
   position: relative;
   z-index: 2;
-  width: clamp(8.75rem, 14vw, 11rem);
+  width: clamp(6.25rem, 10vw, 8rem);
   transform: translateY(115%);
   filter: drop-shadow(0 16px 28px rgb(0 0 0 / 0.16));
   transform-origin: center bottom;
@@ -25,7 +25,7 @@
 
 @media (max-width: 767px) {
   .packing-bag {
-    width: clamp(6.25rem, 26vw, 7.5rem);
+    width: clamp(4.5rem, 18vw, 5.5rem);
   }
 }
 

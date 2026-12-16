@@ -5,16 +5,18 @@ import { TranslatePipe } from '@ngx-translate/core';
 import confetti from 'canvas-confetti';
 import { map } from 'rxjs';
 
+import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
 import { RECENT_ORDER_KEY } from '../../orders/order-tracking.service';
 
 @Component({
   selector: 'app-order-success',
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, PageShellComponent],
   templateUrl: './order-success.html',
 })
 export class OrderSuccessComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
+  readonly crumbs: PageCrumb[] = [{ labelKey: 'SUCCESS.TITLE' }];
   readonly copied = signal(false);
 
   readonly orderId = toSignal(

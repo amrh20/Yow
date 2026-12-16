@@ -205,7 +205,7 @@
     <h2 class="text-center text-xl font-semibold tracking-tight text-text md:text-2xl">
       {{ 'HOME.RECENTLY_ADDED' | translate }}
     </h2>
-    <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 md:gap-6">
+    <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 md:gap-6">
       @for (product of recentProducts(); track product.id) {
         <app-product-card [product]="product" variant="small" />
       }
@@ -213,7 +213,7 @@
     <div class="mt-8 flex justify-center">
       <a
         routerLink="/shop"
-        class="inline-flex h-12 items-center justify-center rounded-pill bg-secondary px-8 text-sm font-medium text-white"
+        class="inline-flex h-12 items-center justify-center rounded-pill border border-secondary bg-transparent px-8 text-sm font-medium text-secondary transition hover:bg-secondary hover:text-white"
       >
         {{ 'HOME.VIEW_ALL' | translate }}
       </a>
@@ -225,7 +225,7 @@
   <div class="mx-auto flex max-w-xl flex-col items-center text-center">
     <h2 class="text-2xl font-semibold text-text">{{ 'HOME.NEWSLETTER_TITLE' | translate }}</h2>
     <p class="mt-3 text-sm leading-6 text-text-body">{{ 'HOME.NEWSLETTER_BODY' | translate }}</p>
-    <form class="mt-8 flex w-full max-w-lg overflow-hidden rounded-full bg-white p-1.5" (submit)="$event.preventDefault(); onNewsletterSubmit()">
+    <form class="mt-8 flex w-full max-w-lg overflow-hidden rounded-full border border-light bg-white p-1.5" (submit)="$event.preventDefault(); onNewsletterSubmit()">
       <input
         type="email"
         [ngModel]="newsletterEmail()"
@@ -242,6 +242,7 @@
   </div>
 </section>
 
-<section class="mt-10 rounded-xl bg-surface-gray px-6 py-8 text-center">
-  <p class="text-sm text-text-sub">{{ 'HOME.QUANTA' | translate }}</p>
+<section class="relative left-1/2 mt-10 flex w-screen -translate-x-1/2 flex-wrap items-center justify-center gap-2 bg-surface-gray px-4 py-8 text-center sm:px-6">
+  <p class="text-sm">{{ 'HOME.QUANTA' | translate }}</p>
+  <img src="assets/icons/QV-Logo.svg" alt="Quanto Ventures" class="h-6 w-auto" />
 </section>

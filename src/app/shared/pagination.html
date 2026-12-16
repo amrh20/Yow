@@ -1,0 +1,53 @@
+@if (totalPages() > 1) {
+  <nav class="flex flex-wrap items-center justify-center gap-2" [attr.aria-label]="'SHOP.PAGINATION' | translate">
+    <button
+      type="button"
+      class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-white text-sm font-medium text-text transition disabled:cursor-not-allowed disabled:opacity-40"
+      [disabled]="!canGoPrev()"
+      [attr.aria-label]="'SHOP.PREV_PAGE' | translate"
+      (click)="prev()"
+    >
+      <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+
+    @for (item of items(); track $index) {
+      @if (item === 'ellipsis') {
+        <span class="inline-flex h-10 min-w-10 items-center justify-center px-1 text-sm font-medium text-text-sub" aria-hidden="true">
+          …
+        </span>
+      } @else {
+        <button
+          type="button"
+          class="inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-medium transition"
+          [class.border-transparent]="item === page()"
+          [class.bg-surface-gray]="item === page()"
+          [class.text-text]="item === page()"
+          [class.border-border]="item !== page()"
+          [class.bg-white]="item !== page()"
+          [class.text-text-sub]="item !== page()"
+          [class.hover:border-light]="item !== page()"
+          [class.hover:text-text]="item !== page()"
+          [attr.aria-current]="item === page() ? 'page' : null"
+          [attr.aria-label]="('SHOP.PAGE' | translate) + ' ' + item"
+          (click)="goTo(item)"
+        >
+          {{ item }}
+        </button>
+      }
+    }
+
+    <button
+      type="button"
+      class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-white text-sm font-medium text-text transition disabled:cursor-not-allowed disabled:opacity-40"
+      [disabled]="!canGoNext()"
+      [attr.aria-label]="'SHOP.NEXT_PAGE' | translate"
+      (click)="next()"
+    >
+      <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </nav>
+}

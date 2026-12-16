@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
 import { LoginComponent } from '../../auth/login/login';
 import { CustomerAuthService } from '../../auth/customer-auth.service';
 import { ProductCardComponent } from '../../catalog/product-card';
@@ -9,13 +10,14 @@ import { WishlistService } from '../../wishlist/wishlist.service';
 
 @Component({
   selector: 'app-wishlist-page',
-  imports: [RouterLink, TranslatePipe, ProductCardComponent, LoginComponent],
+  imports: [RouterLink, TranslatePipe, ProductCardComponent, LoginComponent, PageShellComponent],
   templateUrl: './wishlist.html',
 })
 export class WishlistPageComponent implements OnInit {
   private readonly auth = inject(CustomerAuthService);
   private readonly wishlist = inject(WishlistService);
 
+  readonly crumbs: PageCrumb[] = [{ labelKey: 'NAV.WISHLIST' }];
   readonly products = this.wishlist.products;
   readonly loading = signal(false);
   readonly authDialogOpen = signal(false);

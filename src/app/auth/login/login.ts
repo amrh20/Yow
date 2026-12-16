@@ -3,13 +3,14 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
 import { CustomerProfileService } from '../../profile/customer-profile.service';
 import { WishlistService } from '../../wishlist/wishlist.service';
 import { CustomerAuthService } from '../customer-auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PageShellComponent],
   templateUrl: './login.html',
 })
 export class LoginComponent {
@@ -19,6 +20,7 @@ export class LoginComponent {
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
 
+  readonly crumbs: PageCrumb[] = [{ labelKey: 'AUTH.SIGN_IN' }];
   /** When true, stay in place and emit `authenticated` instead of navigating. */
   readonly embed = input(false);
   readonly authenticated = output<void>();

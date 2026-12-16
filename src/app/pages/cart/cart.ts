@@ -5,6 +5,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
+import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
 import { LoginComponent } from '../../auth/login/login';
 import { CustomerAuthService } from '../../auth/customer-auth.service';
 import { CartService } from '../../cart/cart.service';
@@ -13,7 +14,7 @@ import { ToastService } from '../../ui/toast.service';
 
 @Component({
   selector: 'app-cart-page',
-  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, TranslatePipe, ProductLabelPipe, TokenLabelPipe, LoginComponent],
+  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, TranslatePipe, ProductLabelPipe, TokenLabelPipe, LoginComponent, PageShellComponent],
   templateUrl: './cart.html',
   styleUrl: './cart.scss',
 })
@@ -23,6 +24,7 @@ export class CartPageComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);
 
+  readonly crumbs: PageCrumb[] = [{ labelKey: 'NAV.CART' }];
   readonly items = this.cart.items;
   readonly summary = this.cart.summary;
   readonly couponCode = new FormControl('', { nonNullable: true });

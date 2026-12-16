@@ -1,3 +1,4 @@
+<app-page-shell [crumbs]="crumbs()">
 @if (loading()) {
   <p class="text-sm text-text-sub">{{ 'SHOP.LOADING' | translate }}</p>
 } @else if (!product()) {
@@ -6,37 +7,25 @@
     <a routerLink="/shop" class="mt-4 inline-block text-sm text-text-sub hover:text-primary">{{ 'PRODUCT.BACK' | translate }}</a>
   </section>
 } @else if (product(); as item) {
-  <nav class="mb-5 flex flex-wrap items-center justify-center gap-2 text-sm text-text-sub" aria-label="Breadcrumb">
-    <a routerLink="/" class="inline-flex items-center text-text hover:text-primary" [attr.aria-label]="'SHOP.BREADCRUMB_HOME' | translate">
-      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z" />
-      </svg>
-    </a>
-    <span aria-hidden="true">›</span>
-    <a routerLink="/shop" class="hover:text-primary">{{ 'NAV.SHOP' | translate }}</a>
-    @if (item.category) {
-      <span aria-hidden="true">›</span>
-      <span class="text-text">{{ item.category }}</span>
-    }
-  </nav>
-
-  <section class="rounded-[28px] border border-border bg-white p-4 shadow-sm sm:p-6">
-    <div class="grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)_minmax(280px,420px)] lg:items-start lg:gap-8">
+  <section class="min-w-0 overflow-hidden rounded-[28px] border border-border bg-white p-4 shadow-sm sm:p-6">
+    <div class="grid min-w-0 gap-6 lg:grid-cols-[auto_minmax(0,1fr)_minmax(280px,420px)] lg:items-start lg:gap-8">
       @if (item.images.length) {
-        <div class="order-2 flex gap-3 lg:order-none lg:flex-col lg:items-center">
-          <button
-            type="button"
-            class="hidden h-8 w-8 items-center justify-center rounded-full border border-border text-text-sub hover:text-text lg:inline-flex"
-            (click)="scrollThumbs(-1)"
-            aria-label="Previous images"
-          >
-            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M14.77 12.79a.75.75 0 0 1-1.06-.02L10 8.83l-3.71 3.94a.75.75 0 1 1-1.08-1.04l4.25-4.5a.75.75 0 0 1 1.08 0l4.25 4.5a.75.75 0 0 1-.02 1.06Z" clip-rule="evenodd"/></svg>
-          </button>
-          <div class="flex gap-2 lg:flex-col">
+        <div class="order-2 flex w-full min-w-0 max-w-full items-center gap-2 overflow-x-auto lg:order-none lg:max-w-none lg:flex-col lg:overflow-visible lg:gap-3">
+          @if (item.images.length > 1) {
+            <button
+              type="button"
+              class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-white text-text-sub shadow-sm hover:text-text"
+              (click)="scrollThumbs(-1)"
+              aria-label="Previous images"
+            >
+              <svg class="h-4 w-4 max-lg:-rotate-90" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M14.77 12.79a.75.75 0 0 1-1.06-.02L10 8.83l-3.71 3.94a.75.75 0 1 1-1.08-1.04l4.25-4.5a.75.75 0 0 1 1.08 0l4.25 4.5a.75.75 0 0 1-.02 1.06Z" clip-rule="evenodd"/></svg>
+            </button>
+          }
+          <div class="flex min-w-0 gap-2 lg:flex-col">
             @for (image of visibleThumbs(); track image; let i = $index) {
               <button
                 type="button"
-                class="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border bg-surface-gray p-1.5 transition"
+                class="h-14 w-14 shrink-0 overflow-hidden rounded-2xl border bg-surface-gray p-1.5 transition sm:h-16 sm:w-16"
                 [class.border-primary]="activeImage() === image"
                 [class.border-transparent]="activeImage() !== image"
                 (click)="selectImage(thumbStart() + i)"
@@ -45,18 +34,20 @@
               </button>
             }
           </div>
-          <button
-            type="button"
-            class="hidden h-8 w-8 items-center justify-center rounded-full border border-border text-text-sub hover:text-text lg:inline-flex"
-            (click)="scrollThumbs(1)"
-            aria-label="Next images"
-          >
-            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
-          </button>
+          @if (item.images.length > 1) {
+            <button
+              type="button"
+              class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-white text-text-sub shadow-sm hover:text-text"
+              (click)="scrollThumbs(1)"
+              aria-label="Next images"
+            >
+              <svg class="h-4 w-4 max-lg:-rotate-90" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+            </button>
+          }
         </div>
       }
 
-      <div class="order-1 flex min-h-[320px] items-center justify-center rounded-[24px] bg-surface-gray p-8 lg:order-none lg:min-h-[460px]">
+      <div class="order-1 flex min-h-[280px] min-w-0 items-center justify-center rounded-[24px] bg-surface-gray p-4 sm:min-h-[320px] sm:p-8 lg:order-none lg:min-h-[460px]">
         <img
           [src]="activeImage()"
           [alt]="item.name | productLabel: item.id"
@@ -64,9 +55,9 @@
         />
       </div>
 
-      <div class="order-3 flex flex-col lg:order-none">
+      <div class="order-3 flex min-w-0 flex-col lg:order-none">
         <div class="flex items-start justify-between gap-3">
-          <h1 class="text-xl font-semibold leading-snug tracking-tight text-text sm:text-2xl">
+          <h1 class="min-w-0 text-xl font-semibold leading-snug tracking-tight text-text sm:text-2xl">
             {{ item.name | productLabel: item.id }}
           </h1>
           <div class="flex shrink-0 items-center gap-2">
@@ -210,8 +201,8 @@
           </div>
         }
 
-        <div class="mt-8 flex items-center gap-3">
-          <div class="flex h-12 items-center gap-1 rounded-full border border-[#E4E4E7] px-1.5">
+        <div class="mt-8 flex min-w-0 flex-wrap items-center gap-3 sm:flex-nowrap">
+          <div class="flex h-12 shrink-0 items-center gap-1 rounded-full border border-[#E4E4E7] px-1.5">
             <button
               type="button"
               class="inline-flex h-9 w-9 items-center justify-center"
@@ -220,7 +211,7 @@
             >
               <img src="/assets/icons/header/minus.svg" alt="" class="h-[15px] w-[15px]" width="15" height="15" />
             </button>
-            <span class="w-4 text-center text-sm font-medium text-text">{{ quantity() }}</span>
+            <span class="min-w-4 px-1 text-center text-sm font-medium text-text">{{ quantity() }}</span>
             <button
               type="button"
               class="inline-flex h-9 w-9 items-center justify-center"
@@ -232,7 +223,7 @@
           </div>
           <button
             type="button"
-            class="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-full px-6 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:bg-light disabled:text-muted"
+            class="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-full px-4 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:bg-light disabled:text-muted sm:px-6"
             [class.bg-secondary]="isCurrentlyInStock && !added()"
             [class.bg-success]="isCurrentlyInStock && added()"
             [disabled]="!isCurrentlyInStock"
@@ -249,9 +240,9 @@
     <div class="flex gap-8 border-b border-border">
       <button
         type="button"
-        class="border-b-2 pb-3 text-sm font-semibold"
+        class="border-b-2 pb-3 text-base font-semibold"
         [class.border-primary]="detailTab() === 'description'"
-        [class.text-text]="detailTab() === 'description'"
+        [class.text-secondary]="detailTab() === 'description'"
         [class.border-transparent]="detailTab() !== 'description'"
         [class.text-text-sub]="detailTab() !== 'description'"
         (click)="showTab('description')"
@@ -260,9 +251,9 @@
       </button>
       <button
         type="button"
-        class="border-b-2 pb-3 text-sm font-semibold"
+        class="border-b-2 pb-3 text-base font-semibold"
         [class.border-primary]="detailTab() === 'reviews'"
-        [class.text-text]="detailTab() === 'reviews'"
+        [class.text-secondary]="detailTab() === 'reviews'"
         [class.border-transparent]="detailTab() !== 'reviews'"
         [class.text-text-sub]="detailTab() !== 'reviews'"
         (click)="showTab('reviews')"
@@ -272,142 +263,171 @@
     </div>
 
     @if (detailTab() === 'description') {
-      @if (item.description) {
-        <p class="mt-6 max-w-4xl text-sm leading-7 text-text-body">
-          {{ item.description | productLabel: item.id : 'description' }}
-        </p>
-      }
+      <div class="mt-6 space-y-3">
+        @if (descriptionDetails(item)) {
+          <p class="max-w-4xl text-sm leading-7 text-text-body whitespace-pre-line">{{ descriptionDetails(item) }}</p>
+        }
 
-      <div class="mt-6 divide-y divide-border rounded-2xl border border-border">
-        <div>
-          <button type="button" class="flex w-full items-center justify-between px-4 py-4 text-start text-sm font-semibold text-text" (click)="togglePanel('details')">
-            {{ 'PRODUCT.DETAILS' | translate }}
-            <span class="text-text-sub">{{ openPanel() === 'details' ? '▴' : '▾' }}</span>
-          </button>
-          @if (openPanel() === 'details') {
-            <dl class="grid gap-2 px-4 pb-4 text-sm text-text-body sm:grid-cols-2">
-              @if (item.category) {
-                <div><dt class="text-text-sub">{{ 'NAV.SHOP' | translate }}</dt><dd>{{ item.category }}</dd></div>
-              }
-              <div>
-                <dt class="text-text-sub">{{ 'PRODUCT.DETAILS' | translate }}</dt>
-                <dd>{{ (isCurrentlyInStock ? 'PRODUCT.IN_STOCK' : 'PRODUCT.OUT_OF_STOCK') | translate }}</dd>
-              </div>
-            </dl>
-          }
-        </div>
-        @if (item.description) {
-          <div>
-            <button type="button" class="flex w-full items-center justify-between px-4 py-4 text-start text-sm font-semibold text-text" (click)="togglePanel('more')">
-              {{ 'PRODUCT.MORE' | translate }}
-              <span class="text-text-sub">{{ openPanel() === 'more' ? '▴' : '▾' }}</span>
+        @if (descriptionBenefits(item).length) {
+          <section class="overflow-hidden rounded-2xl" [class.bg-surface-soft]="openPanel() === 'benefits'" [class.bg-surface-gray]="openPanel() !== 'benefits'">
+            <button type="button" class="flex w-full items-center justify-between px-5 py-4 text-start" (click)="togglePanel('benefits')">
+              <span class="text-base font-semibold text-secondary">{{ 'PRODUCT.BENEFITS' | translate }}</span>
+              <svg class="h-4 w-4 text-secondary transition" [class.rotate-180]="openPanel() === 'benefits'" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6 8 10l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            @if (openPanel() === 'benefits') {
+              <ul class="space-y-3 px-5 pb-5">
+                @for (benefit of descriptionBenefits(item); track benefit) {
+                  <li class="flex items-start gap-2 text-sm leading-6 text-text-body">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-success" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <circle cx="8" cy="8" r="8" fill="currentColor" opacity="0.15" />
+                      <path d="M4.5 8.2 6.8 10.5 11.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span>{{ benefit }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+
+        @if (descriptionMore(item)) {
+          <section class="overflow-hidden rounded-2xl" [class.bg-surface-soft]="openPanel() === 'more'" [class.bg-surface-gray]="openPanel() !== 'more'">
+            <button type="button" class="flex w-full items-center justify-between px-5 py-4 text-start" (click)="togglePanel('more')">
+              <span class="text-base font-semibold text-secondary">{{ 'PRODUCT.MORE' | translate }}</span>
+              <svg class="h-4 w-4 text-secondary transition" [class.rotate-180]="openPanel() === 'more'" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6 8 10l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
             </button>
             @if (openPanel() === 'more') {
-              <p class="px-4 pb-4 text-sm leading-7 text-text-body">{{ item.description | productLabel: item.id : 'description' }}</p>
+              <p class="whitespace-pre-line px-5 pb-5 text-sm leading-7 text-text-body">{{ descriptionMore(item) }}</p>
             }
-          </div>
+          </section>
         }
       </div>
     } @else {
-      <div class="mt-6 grid gap-6 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-8">
-        <div>
-          <p class="text-4xl font-bold tracking-tight text-text">{{ averageRating() | number: '1.1-1' }}</p>
-          <div class="mt-1.5 flex items-center gap-0.5">
+      <h3 class="mt-8 text-lg font-semibold text-secondary">{{ 'REVIEWS.FEEDBACK' | translate }}</h3>
+      <div class="mt-4 grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-stretch">
+        <div class="flex flex-col items-center justify-center rounded-2xl bg-surface-soft px-6 py-6 text-center">
+          <p class="text-[40px] font-semibold leading-none tracking-tight text-secondary">{{ averageRating() | number: '1.1-1' }}</p>
+          <div class="mt-2 flex items-center gap-0.5">
             @for (star of stars; track star) {
-              <svg viewBox="0 0 20 20" class="h-4 w-4" [class.fill-warning]="starFilled(averageRating(), star)" [class.fill-light]="!starFilled(averageRating(), star)" aria-hidden="true">
+              <svg viewBox="0 0 20 20" class="h-4 w-4" [class.fill-secondary]="starFilled(averageRating(), star)" [class.fill-light]="!starFilled(averageRating(), star)" aria-hidden="true">
                 <path d="M10 1.8 12.4 7l5.6.8-4 3.9.9 5.5L10 14.6 5.1 17.2 6 11.7 2 7.8 7.6 7 10 1.8Z" />
               </svg>
             }
           </div>
-          <p class="mt-1 text-xs text-text-sub">{{ 'REVIEWS.BASED_ON' | translate: { count: reviewsCount() } }}</p>
+          <p class="mt-2 text-sm text-text">{{ 'REVIEWS.PRODUCT_RATING' | translate }}</p>
+          <p class="mt-1 inline-flex items-center gap-1.5 text-xs text-text-sub">
+            <img src="/assets/icons/header/comment.svg" alt="" width="14" height="14" />
+            {{ 'REVIEWS.COUNT_LABEL' | translate: { count: reviewsCount() } }}
+          </p>
         </div>
-        <div class="space-y-1.5">
+        <div class="flex flex-col justify-center gap-2.5 rounded-2xl bg-surface-gray px-5 py-5">
           @for (star of breakdownStars; track star) {
-            <div class="flex items-center gap-2 text-xs text-text-sub">
-              <span class="w-4 text-end font-medium">{{ star }}</span>
-              <div class="h-2 flex-1 overflow-hidden rounded-full bg-surface-gray">
-                <div class="h-full rounded-full bg-warning" [style.width.%]="breakdownPercent(star)"></div>
+            <div class="flex items-center gap-3 text-xs text-text-sub">
+              <div class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white">
+                <div class="h-full rounded-full bg-secondary" [style.width.%]="breakdownPercent(star)"></div>
               </div>
-              <span class="w-6 text-end">{{ ratingBreakdown()[star] || 0 }}</span>
-            </div>
-          }
-        </div>
-      </div>
-
-      <div class="mt-8 border-t border-border pt-6">
-        <h3 class="text-sm font-semibold text-text">{{ 'REVIEWS.WRITE' | translate }}</h3>
-        @if (canReview()) {
-          <div class="mt-3">
-            <div class="flex items-center gap-1" (mouseleave)="clearFormHover()">
-              @for (star of stars; track star) {
-                <button type="button" class="rounded p-0.5" [attr.aria-label]="'REVIEWS.STAR_LABEL' | translate: { rating: star }" (mouseenter)="setFormHover(star)" (click)="selectFormRating(star)">
-                  <svg viewBox="0 0 20 20" class="h-7 w-7" [class.fill-warning]="star <= formDisplayRating()" [class.fill-light]="star > formDisplayRating()" aria-hidden="true">
+              <span class="inline-flex shrink-0 items-center gap-0.5">
+                @for (mark of stars; track mark) {
+                  <svg viewBox="0 0 20 20" class="h-3 w-3" [class.fill-secondary]="mark <= star" [class.fill-light]="mark > star" aria-hidden="true">
                     <path d="M10 1.8 12.4 7l5.6.8-4 3.9.9 5.5L10 14.6 5.1 17.2 6 11.7 2 7.8 7.6 7 10 1.8Z" />
                   </svg>
-                </button>
-              }
+                }
+              </span>
+              <span class="w-8 shrink-0 text-end font-medium text-text">{{ breakdownPercent(star) | number: '1.0-0' }}%</span>
             </div>
-            <textarea
-              rows="3"
-              class="mt-3 w-full resize-none rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-text outline-none focus:border-secondary"
-              [placeholder]="'REVIEWS.COMMENT_PLACEHOLDER' | translate"
-              [ngModel]="formComment()"
-              (ngModelChange)="formComment.set($event)"
-              [disabled]="formSubmitting()"
-            ></textarea>
-            <button
-              type="button"
-              class="mt-3 rounded-full bg-secondary px-4 py-2.5 text-sm font-semibold text-white disabled:bg-light"
-              [disabled]="formRating() < 1 || formSubmitting()"
-              (click)="submitReview()"
-            >
-              {{ (formSubmitting() ? 'REVIEWS.SUBMITTING' : 'REVIEWS.SUBMIT') | translate }}
-            </button>
-          </div>
-        } @else {
-          <p class="mt-2 text-sm text-text-sub">{{ 'REVIEWS.VERIFIED_ONLY' | translate }}</p>
-        }
+          }
+        </div>
       </div>
 
-      <div class="mt-8 border-t border-border pt-6">
-        <h3 class="text-sm font-semibold text-text">{{ 'REVIEWS.LIST' | translate }}</h3>
-        @if (reviewsLoading() && reviews().length === 0) {
-          <p class="mt-4 text-sm text-text-sub">{{ 'REVIEWS.LOADING' | translate }}</p>
-        } @else if (reviews().length === 0) {
-          <p class="mt-4 text-sm text-text-sub">{{ 'REVIEWS.EMPTY' | translate }}</p>
-        } @else {
-          <ul class="mt-4 space-y-5">
-            @for (review of reviews(); track review.id) {
-              <li class="flex gap-3">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-gray text-xs font-semibold text-text-sub">
-                  {{ customerInitials(review.customerName) }}
+      <h3 class="mt-8 text-lg font-semibold text-secondary">{{ 'REVIEWS.LIST' | translate }}</h3>
+      @if (reviewsLoading() && reviews().length === 0) {
+        <p class="mt-4 text-sm text-text-sub">{{ 'REVIEWS.LOADING' | translate }}</p>
+      } @else if (reviews().length === 0) {
+        <p class="mt-4 text-sm text-text-sub">{{ 'REVIEWS.EMPTY' | translate }}</p>
+      } @else {
+        <ul class="mt-5 space-y-6">
+          @for (review of reviews(); track review.id) {
+            <li class="flex gap-3">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-secondary">
+                {{ customerInitials(review.customerName) }}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-x-2">
+                  <p class="text-sm font-medium text-text">{{ review.customerName || ('REVIEWS.ANONYMOUS' | translate) }}</p>
+                  <p class="text-xs text-text-sub">{{ relativeReviewDate(review.createdAt) }}</p>
                 </div>
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-x-2">
-                    <p class="text-sm font-medium text-text">{{ review.customerName || ('REVIEWS.ANONYMOUS' | translate) }}</p>
-                    <p class="text-xs text-text-sub">{{ review.createdAt | date: 'mediumDate' }}</p>
-                  </div>
-                  <div class="mt-1 flex">
-                    @for (star of stars; track star) {
-                      <svg viewBox="0 0 20 20" class="h-3.5 w-3.5" [class.fill-warning]="starFilled(review.rating, star)" [class.fill-light]="!starFilled(review.rating, star)" aria-hidden="true">
-                        <path d="M10 1.8 12.4 7l5.6.8-4 3.9.9 5.5L10 14.6 5.1 17.2 6 11.7 2 7.8 7.6 7 10 1.8Z" />
-                      </svg>
-                    }
-                  </div>
-                  @if (review.comment) {
-                    <p class="mt-2 text-sm leading-relaxed text-text-body">{{ review.comment }}</p>
+                <div class="mt-1 flex">
+                  @for (star of stars; track star) {
+                    <svg viewBox="0 0 20 20" class="h-3.5 w-3.5" [class.fill-secondary]="starFilled(review.rating, star)" [class.fill-light]="!starFilled(review.rating, star)" aria-hidden="true">
+                      <path d="M10 1.8 12.4 7l5.6.8-4 3.9.9 5.5L10 14.6 5.1 17.2 6 11.7 2 7.8 7.6 7 10 1.8Z" />
+                    </svg>
                   }
                 </div>
-              </li>
-            }
-          </ul>
-          @if (hasMoreReviews()) {
-            <button type="button" class="mt-5 w-full rounded-full border border-border py-2.5 text-sm font-medium" [disabled]="loadingMore()" (click)="loadMoreReviews()">
-              {{ (loadingMore() ? 'REVIEWS.LOADING' : 'REVIEWS.LOAD_MORE') | translate }}
-            </button>
+                @if (reviewHeading(review.comment)) {
+                  <p class="mt-2 text-sm font-semibold text-text">{{ reviewHeading(review.comment) }}</p>
+                }
+                @if (reviewBody(review.comment)) {
+                  <p class="mt-1 text-sm leading-relaxed text-text-sub">{{ reviewBody(review.comment) }}</p>
+                }
+              </div>
+            </li>
           }
+        </ul>
+        @if (hasMoreReviews()) {
+          <button type="button" class="mt-6 w-full rounded-full border border-border py-3 text-sm font-medium text-text" [disabled]="loadingMore()" (click)="loadMoreReviews()">
+            {{ (loadingMore() ? 'REVIEWS.LOADING' : 'REVIEWS.VIEW_ALL') | translate }}
+          </button>
+        }
+      }
+
+      <div class="mt-10">
+        <h3 class="text-lg font-semibold text-secondary">{{ 'REVIEWS.WRITE' | translate }}</h3>
+        @if (canReview()) {
+          <p class="mt-4 text-sm text-text">{{ 'REVIEWS.HOW_MUCH' | translate }}</p>
+          <div class="mt-2 flex items-center gap-1" (mouseleave)="clearFormHover()">
+            @for (star of stars; track star) {
+              <button type="button" class="rounded p-0.5" [attr.aria-label]="'REVIEWS.STAR_LABEL' | translate: { rating: star }" (mouseenter)="setFormHover(star)" (click)="selectFormRating(star)">
+                <svg viewBox="0 0 20 20" class="h-6 w-6" [class.fill-secondary]="star <= formDisplayRating()" [class.fill-light]="star > formDisplayRating()" aria-hidden="true">
+                  <path d="M10 1.8 12.4 7l5.6.8-4 3.9.9 5.5L10 14.6 5.1 17.2 6 11.7 2 7.8 7.6 7 10 1.8Z" />
+                </svg>
+              </button>
+            }
+          </div>
+          <label class="mt-5 block text-sm font-medium text-text">{{ 'REVIEWS.REVIEW_TITLE' | translate }}</label>
+          <input
+            type="text"
+            class="mt-2 h-12 w-full rounded-full border border-light bg-white px-4 text-sm text-text outline-none focus:border-secondary"
+            [placeholder]="'REVIEWS.TITLE_PLACEHOLDER' | translate"
+            [ngModel]="formTitle()"
+            (ngModelChange)="formTitle.set($event)"
+            [disabled]="formSubmitting()"
+          />
+          <label class="mt-5 block text-sm font-medium text-text">{{ 'REVIEWS.REVIEW_CONTENT' | translate }}</label>
+          <textarea
+            rows="5"
+            class="mt-2 w-full resize-none rounded-[20px] border border-light bg-white px-4 py-3 text-sm leading-6 text-text outline-none focus:border-secondary"
+            [placeholder]="'REVIEWS.COMMENT_PLACEHOLDER' | translate"
+            [ngModel]="formComment()"
+            (ngModelChange)="formComment.set($event)"
+            [disabled]="formSubmitting()"
+          ></textarea>
+          <button
+            type="button"
+            class="mt-5 rounded-full bg-secondary px-6 py-3 text-sm font-medium text-white disabled:bg-light"
+            [disabled]="formRating() < 1 || formSubmitting()"
+            (click)="submitReview()"
+          >
+            {{ (formSubmitting() ? 'REVIEWS.SUBMITTING' : 'REVIEWS.SUBMIT') | translate }}
+          </button>
+        } @else {
+          <p class="mt-2 text-sm text-text-sub">{{ 'REVIEWS.VERIFIED_ONLY' | translate }}</p>
         }
       </div>
     }
   </section>
 }
+</app-page-shell>

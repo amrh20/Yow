@@ -3,6 +3,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { PageCrumb, PageShellComponent } from '../layout/page-shell';
 import { CustomerAuthService } from '../auth/customer-auth.service';
 import { CartService } from '../cart/cart.service';
 import { CustomerOrderSummary, OrderTrackingService } from '../orders/order-tracking.service';
@@ -12,7 +13,7 @@ import { CustomerProfileService } from './customer-profile.service';
 
 @Component({
   selector: 'app-profile',
-  imports: [RouterLink, AddressListComponent, TranslatePipe, DatePipe, DecimalPipe, NgClass],
+  imports: [RouterLink, AddressListComponent, TranslatePipe, DatePipe, DecimalPipe, NgClass, PageShellComponent],
   templateUrl: './profile.html',
 })
 export class ProfileComponent implements OnInit {
@@ -23,6 +24,7 @@ export class ProfileComponent implements OnInit {
   private readonly ordersApi = inject(OrderTrackingService);
   private readonly router = inject(Router);
 
+  readonly crumbs: PageCrumb[] = [{ labelKey: 'NAV.PROFILE' }];
   readonly user = this.auth.currentUser;
   activeTab: 'details' | 'orders' = 'details';
   readonly orders = signal<CustomerOrderSummary[]>([]);
@@ -53,20 +55,20 @@ export class ProfileComponent implements OnInit {
     const s = status.toUpperCase();
     switch (s) {
       case 'PENDING':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-card-yellow text-warning';
       case 'CONFIRMED':
       case 'PROCESSING':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-card-blue text-url';
       case 'SHIPPED':
-        return 'bg-purple-100 text-purple-800';
+        return 'bg-card-purple text-secondary';
       case 'DELIVERED':
-        return 'bg-green-100 text-green-800';
+        return 'bg-card-teal text-success';
       case 'CANCELLED':
       case 'CANCELED':
       case 'RETURNED':
-        return 'bg-red-100 text-red-800';
+        return 'bg-card-pink text-error';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-surface-gray text-muted';
     }
   }
 
