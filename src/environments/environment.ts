@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: 'http://localhost:3000',
+  apiUrl: 'https://yow-all-backend-production.up.railway.app',
   mapsApiKey: 'AIzaSyAw7RIqxwWQYrdwbXvuSP5C6yHEym_odWc',
 };
