@@ -66,12 +66,12 @@
 
           <button
             type="button"
-            class="hidden h-6 items-center gap-2 text-sm leading-6 text-text md:inline-flex"
+            class="inline-flex h-6 w-6 items-center justify-center text-sm leading-6 text-text md:h-auto md:w-auto md:gap-2"
             [attr.aria-label]="'LANG.SWITCH' | translate"
             (click)="toggleLanguage()"
           >
             <img src="/assets/icons/header/translate.svg" alt="" class="header-icon-lg" width="24" height="24" />
-            <span>{{ currentLang() === 'ar' ? ('LANG.AR' | translate) : ('LANG.EN' | translate) }}</span>
+            <span class="hidden md:inline">{{ currentLang() === 'ar' ? ('LANG.AR' | translate) : ('LANG.EN' | translate) }}</span>
           </button>
 
           <a
@@ -104,7 +104,7 @@
         />
       </label>
 
-      <nav class="hidden items-center gap-12 overflow-x-auto pb-3 lg:flex" aria-label="Categories">
+      <nav class="header-categories" aria-label="Categories">
         <a
           routerLink="/shop"
           routerLinkActive="header-nav-link-active"

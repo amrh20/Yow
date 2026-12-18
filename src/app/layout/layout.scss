@@ -10,12 +10,18 @@
 .header-nav-link-active::after {
   content: '';
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   bottom: -0.75rem;
   height: 4px;
   width: 2.625rem;
   border-radius: 9999px;
   background-color: rgb(var(--color-primary));
+}
+
+.header-categories {
+  @apply hidden w-full min-w-0 items-center gap-8 overflow-x-auto overscroll-x-contain pb-3 lg:flex;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 
 .header-icon {

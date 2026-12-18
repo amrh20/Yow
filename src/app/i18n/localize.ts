@@ -18,20 +18,40 @@ const AR: Record<string, string> = {
   Work: 'العمل',
 };
 
+/** API often stores bilingual labels as "English | العربية". */
+export function pickLocaleLabel(value: string, lang: string): string {
+  if (!value) {
+    return value;
+  }
+  const sep = value.indexOf('|');
+  if (sep < 0) {
+    return value;
+  }
+  const en = value.slice(0, sep).trim();
+  const ar = value.slice(sep + 1).trim();
+  return lang === 'ar' ? ar || en : en || ar;
+}
+
 @Pipe({ name: 'productLabel', pure: false })
 export class ProductLabelPipe {
   private readonly catalog = inject(CatalogService);
   private readonly translate = inject(TranslateService);
 
   transform(fallback: string, productId: string, field: 'name' | 'description' = 'name'): string {
+    const lang = this.translate.getCurrentLang() || 'en';
     const product = this.catalog.productById(productId);
     if (!product) {
-      return fallback;
+      return pickLocaleLabel(fallback, lang);
     }
-    if (this.translate.getCurrentLang() === 'ar') {
-      return field === 'description' ? product.descriptionAr : product.nameAr;
-    }
-    return field === 'description' ? product.description : product.name;
+    const raw =
+      lang === 'ar'
+        ? field === 'description'
+          ? product.descriptionAr
+          : product.nameAr
+        : field === 'description'
+          ? product.description
+          : product.name;
+    return pickLocaleLabel(raw || fallback, lang);
   }
 }
 
@@ -40,7 +60,9 @@ export class CategoryLabelPipe {
   private readonly translate = inject(TranslateService);
 
   transform(name: string, nameAr: string): string {
-    return this.translate.getCurrentLang() === 'ar' ? nameAr : name;
+    const lang = this.translate.getCurrentLang() || 'en';
+    const raw = lang === 'ar' ? nameAr || name : name || nameAr;
+    return pickLocaleLabel(raw, lang);
   }
 }
 
@@ -49,10 +71,15 @@ export class TokenLabelPipe {
   private readonly translate = inject(TranslateService);
 
   transform(value: string): string {
-    if (this.translate.getCurrentLang() !== 'ar' || !value) {
+    if (!value) {
       return value;
     }
-    return value
+    const lang = this.translate.getCurrentLang() || 'en';
+    const localized = pickLocaleLabel(value, lang);
+    if (lang !== 'ar') {
+      return localized;
+    }
+    return localized
       .split(' / ')
       .map((part) => AR[part] ?? part)
       .join(' / ');
