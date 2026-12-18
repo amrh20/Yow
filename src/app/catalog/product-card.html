@@ -78,8 +78,8 @@
   </div>
 </article>
 } @else {
-<article class="group relative flex h-full flex-col overflow-hidden rounded-card bg-white"
-  [class.max-w-[12.5rem]]="variant() === 'small'" [class.border]="bordered()" [class.border-border]="bordered()">
+<article class="group relative flex h-full flex-col overflow-hidden rounded-card border border-border bg-white"
+  [class.max-w-[12.5rem]]="variant() === 'small'">
   <div class="relative flex items-center justify-center bg-surface-gray" [class.h-44]="variant() === 'small'"
     [class.h-60]="variant() !== 'small'">
     <a [routerLink]="['/product', product().id]" class="block h-full w-full" tabindex="-1">
@@ -187,12 +187,12 @@
 
     @if (hasSelectableVariants) {
     <a [routerLink]="['/product', product().id]"
-      class="mt-1 inline-flex h-11 w-full items-center justify-center rounded-pill border border-secondary bg-transparent text-sm font-medium text-secondary transition hover:bg-secondary hover:text-white md:h-12 md:text-base">
+      class="mt-1 inline-flex h-9 w-full items-center justify-center rounded-pill border border-secondary bg-transparent text-xs font-medium text-secondary transition hover:bg-secondary hover:text-white md:h-12 md:text-base">
       {{ 'PRODUCT.VIEW_OPTIONS' | translate }}
     </a>
     } @else {
     <button type="button"
-      class="mt-1 inline-flex h-11 w-full items-center justify-center rounded-pill bg-secondary text-sm font-medium text-white transition hover:bg-secondary/90 md:h-12 md:text-base"
+      class="mt-1 inline-flex h-9 w-full items-center justify-center rounded-pill bg-secondary text-xs font-medium text-white transition hover:bg-secondary/90 md:h-12 md:text-base"
       (click)="onAddToCart($event)">
       {{ 'PRODUCT.ADD' | translate }}
     </button>

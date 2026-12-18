@@ -1,5 +1,6 @@
 import { Component, effect, inject, OnInit, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { CustomerAuthService } from '../auth/customer-auth.service';
@@ -33,6 +34,7 @@ import { WishlistService } from '../wishlist/wishlist.service';
 })
 export class LayoutComponent implements OnInit {
   private readonly translate = inject(TranslateService);
+  private readonly router = inject(Router);
   private readonly auth = inject(CustomerAuthService);
   private readonly cart = inject(CartService);
   private readonly wishlist = inject(WishlistService);
@@ -66,8 +68,19 @@ export class LayoutComponent implements OnInit {
   readonly deliveryAddress = this.location.location;
   readonly categories = this.catalog.categories;
   readonly year = new Date().getFullYear();
+  readonly mobileTab = signal(0);
+
+  get mobileTabTransform(): string {
+    const sign = this.currentLang() === 'ar' ? -1 : 1;
+    return `translateX(${sign * this.mobileTab() * 100}%)`;
+  }
 
   constructor() {
+    this.syncMobileTab(this.router.url);
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => this.syncMobileTab(event.urlAfterRedirects));
+
     this.translate.setFallbackLang('en');
     const saved = localStorage.getItem('yow-lang');
     this.changeLanguage(saved === 'ar' ? 'ar' : 'en');
@@ -142,5 +155,18 @@ export class LayoutComponent implements OnInit {
 
   closeAddressDialog(): void {
     this.showAddressDialog.set(false);
+  }
+
+  private syncMobileTab(url: string): void {
+    const path = url.split('?')[0].split('#')[0];
+    if (path === '/' || path === '') {
+      this.mobileTab.set(0);
+    } else if (path.startsWith('/shop') || path.startsWith('/category')) {
+      this.mobileTab.set(1);
+    } else if (path.startsWith('/wishlist')) {
+      this.mobileTab.set(2);
+    } else if (path.startsWith('/profile') || path.startsWith('/login') || path.startsWith('/register')) {
+      this.mobileTab.set(3);
+    }
   }
 }

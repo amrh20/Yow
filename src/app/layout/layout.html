@@ -1,5 +1,5 @@
 <div
-  class="flex min-h-screen flex-col bg-surface pb-20 text-text md:pb-0"
+  class="flex min-h-screen flex-col bg-surface pb-28 text-text md:pb-0"
   [class.font-ar]="currentLang() === 'ar'"
 >
   <header class="sticky top-0 z-40 bg-surface-soft shadow-sm md:shadow-none">
@@ -216,22 +216,42 @@
   </footer>
   </div>
 
-  <nav class="fixed bottom-0 z-[100] block w-full border-t border-border bg-white pb-safe md:hidden" aria-label="Mobile">
-    <div class="flex items-center justify-around px-1 py-2">
-      <a routerLink="/" routerLinkActive="text-primary" [routerLinkActiveOptions]="{ exact: true }" class="flex flex-col items-center justify-center gap-1 text-muted">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-6 w-6" aria-hidden="true">
+  <nav
+    class="fixed bottom-3 inset-x-4 z-[100] pb-[env(safe-area-inset-bottom)] md:hidden"
+    aria-label="Mobile"
+  >
+    <div class="relative grid grid-cols-4 rounded-2xl border border-black/5 bg-white/90 p-1 shadow-[0_8px_30px_rgb(0,0,0,0.08)] backdrop-blur-md">
+      <span
+        class="pointer-events-none absolute inset-y-1 start-0 w-1/4 rounded-xl bg-primary/10 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+        [style.transform]="mobileTabTransform"
+        aria-hidden="true"
+      ></span>
+      <a
+        routerLink="/"
+        class="relative z-10 flex flex-col items-center justify-center gap-1 py-2 text-muted transition-all duration-200 active:scale-95"
+        [class.text-primary]="mobileTab() === 0"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-6 w-6 transition-transform duration-200" [class.scale-105]="mobileTab() === 0" [class.-translate-y-0.5]="mobileTab() === 0" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
         </svg>
-        <span class="text-[10px] font-medium">{{ 'NAV.HOME' | translate }}</span>
+        <span class="text-[10px]" [class.font-medium]="mobileTab() === 0">{{ 'NAV.HOME' | translate }}</span>
       </a>
-      <a routerLink="/shop" routerLinkActive="text-primary" class="flex flex-col items-center justify-center gap-1 text-muted">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-6 w-6" aria-hidden="true">
+      <a
+        routerLink="/shop"
+        class="relative z-10 flex flex-col items-center justify-center gap-1 py-2 text-muted transition-all duration-200 active:scale-95"
+        [class.text-primary]="mobileTab() === 1"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-6 w-6 transition-transform duration-200" [class.scale-105]="mobileTab() === 1" [class.-translate-y-0.5]="mobileTab() === 1" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
         </svg>
-        <span class="text-[10px] font-medium">{{ 'NAV.CATEGORIES' | translate }}</span>
+        <span class="text-[10px]" [class.font-medium]="mobileTab() === 1">{{ 'NAV.CATEGORIES' | translate }}</span>
       </a>
-      <a routerLink="/wishlist" routerLinkActive="text-primary" class="relative flex flex-col items-center justify-center gap-1 text-muted">
-        <span class="relative">
+      <a
+        routerLink="/wishlist"
+        class="relative z-10 flex flex-col items-center justify-center gap-1 py-2 text-muted transition-all duration-200 active:scale-95"
+        [class.text-primary]="mobileTab() === 2"
+      >
+        <span class="relative transition-transform duration-200" [class.scale-105]="mobileTab() === 2" [class.-translate-y-0.5]="mobileTab() === 2">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-6 w-6" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
           </svg>
@@ -241,19 +261,23 @@
             </span>
           }
         </span>
-        <span class="text-[10px] font-medium">{{ 'NAV.WISHLIST' | translate }}</span>
+        <span class="text-[10px]" [class.font-medium]="mobileTab() === 2">{{ 'NAV.WISHLIST' | translate }}</span>
       </a>
-      <a [routerLink]="isLoggedIn ? '/profile' : '/login'" routerLinkActive="text-primary" class="flex flex-col items-center justify-center gap-1 text-muted">
+      <a
+        [routerLink]="isLoggedIn ? '/profile' : '/login'"
+        class="relative z-10 flex flex-col items-center justify-center gap-1 py-2 text-muted transition-all duration-200 active:scale-95"
+        [class.text-primary]="mobileTab() === 3"
+      >
         @if (isLoggedIn) {
-          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">
+          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white transition-transform duration-200" [class.scale-105]="mobileTab() === 3" [class.-translate-y-0.5]="mobileTab() === 3">
             {{ userInitials }}
           </span>
         } @else {
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-6 w-6" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-6 w-6 transition-transform duration-200" [class.scale-105]="mobileTab() === 3" [class.-translate-y-0.5]="mobileTab() === 3" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
           </svg>
         }
-        <span class="text-[10px] font-medium">{{ 'NAV.PROFILE' | translate }}</span>
+        <span class="text-[10px]" [class.font-medium]="mobileTab() === 3">{{ 'NAV.PROFILE' | translate }}</span>
       </a>
     </div>
   </nav>
