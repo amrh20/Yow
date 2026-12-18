@@ -50,7 +50,7 @@
       <div class="order-1 flex min-h-[280px] min-w-0 items-center justify-center rounded-[24px] bg-surface-gray p-4 sm:min-h-[320px] sm:p-8 lg:order-none lg:min-h-[460px]">
         <img
           [src]="activeImage()"
-          [alt]="item.name | productLabel: item.id"
+          [alt]="item.name | productLabel: (item.nameAr ?? '')"
           class="product-hero-image max-h-[420px] w-full object-contain"
         />
       </div>
@@ -58,7 +58,7 @@
       <div class="order-3 flex min-w-0 flex-col lg:order-none">
         <div class="flex items-start justify-between gap-3">
           <h1 class="min-w-0 text-base font-semibold leading-snug tracking-tight text-text sm:text-xl md:text-2xl">
-            {{ item.name | productLabel: item.id }}
+            {{ item.name | productLabel: (item.nameAr ?? '') }}
           </h1>
           <div class="flex shrink-0 items-center gap-2">
             <button

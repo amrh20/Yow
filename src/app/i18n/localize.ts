@@ -41,27 +41,49 @@ function pickPair(en: string, ar: string, lang: string): string {
   return '';
 }
 
+/**
+ * Localize a product label by language.
+ * Prefer passing nameAr directly (same pattern as categoryLabel).
+ * Optional productId enrichs from detail cache when nameAr is missing.
+ */
 @Pipe({ name: 'productLabel', pure: false })
 export class ProductLabelPipe {
   private readonly catalog = inject(CatalogService);
   private readonly translate = inject(TranslateService);
 
-  transform(fallback: string, productId: string, field: 'name' | 'description' = 'name'): string {
+  transform(
+    name: string,
+    nameAr: string = '',
+    productId: string = '',
+    field: 'name' | 'description' = 'name',
+  ): string {
     const lang = this.translate.getCurrentLang() || 'en';
-    const product = this.catalog.productById(productId);
-    if (!product) {
-      return pickLocaleLabel(fallback, lang);
-    }
+    const cached = productId ? this.catalog.productById(productId) : undefined;
+
     if (field === 'description') {
+      if (cached) {
+        const localized = pickPair(
+          cached.descriptionEn || cached.description,
+          cached.descriptionAr || nameAr,
+          lang,
+        );
+        return localized || pickLocaleLabel(name, lang);
+      }
+      return pickPair(name, nameAr, lang) || pickLocaleLabel(name || nameAr, lang);
+    }
+
+    if (cached) {
       const localized = pickPair(
-        product.descriptionEn || product.description,
-        product.descriptionAr,
+        cached.nameEn || cached.name || name,
+        cached.nameAr || nameAr,
         lang,
       );
-      return localized || pickLocaleLabel(fallback, lang);
+      if (localized) {
+        return localized;
+      }
     }
-    const localized = pickPair(product.nameEn || product.name, product.nameAr, lang);
-    return localized || pickLocaleLabel(fallback, lang);
+
+    return pickPair(name, nameAr, lang) || pickLocaleLabel(name || nameAr, lang);
   }
 }
 

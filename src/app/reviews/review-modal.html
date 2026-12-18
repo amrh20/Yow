@@ -21,7 +21,7 @@
     <div class="flex items-center gap-3 pe-6">
       <img
         [src]="productThumbnail() | assetUrl"
-        [alt]="productName() | productLabel: productId()"
+        [alt]="productName() | productLabel: '': productId()"
         class="h-14 w-14 shrink-0 rounded-lg bg-black/5 object-cover"
       />
       <div class="min-w-0">
@@ -29,7 +29,7 @@
           {{ 'REVIEWS.RATE_PRODUCT' | translate }}
         </p>
         <p class="mt-0.5 truncate text-sm font-semibold text-black">
-          {{ productName() | productLabel: productId() }}
+          {{ productName() | productLabel: '': productId() }}
         </p>
       </div>
     </div>

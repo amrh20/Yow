@@ -71,11 +71,11 @@
           <li class="flex items-center gap-3">
             <img
               [src]="item.thumbnail | assetUrl"
-              [alt]="item.productName | productLabel: item.productId"
+              [alt]="item.productName | productLabel: '': item.productId"
               class="h-14 w-12 shrink-0 rounded-xl bg-surface-gray object-cover"
             />
             <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium text-text">{{ item.productName | productLabel: item.productId }}</p>
+              <p class="truncate text-sm font-medium text-text">{{ item.productName | productLabel: '': item.productId }}</p>
               <p class="text-xs text-text-sub">{{ 'CHECKOUT.QTY' | translate }} {{ item.quantity }}</p>
               @if (canRateItems()) {
                 @if (item.isReviewed && item.review) {

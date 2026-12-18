@@ -200,9 +200,9 @@
         <ul class="mt-4 divide-y divide-border border-y border-border">
           @for (item of items(); track item.key) {
             <li class="flex items-center gap-3 py-3">
-              <img [src]="item.image" [alt]="item.name | productLabel: item.productId" class="h-14 w-12 rounded-xl bg-surface-gray object-cover" />
+              <img [src]="item.image" [alt]="item.name | productLabel: '': item.productId" class="h-14 w-12 rounded-xl bg-surface-gray object-cover" />
               <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium text-text">{{ item.name | productLabel: item.productId }}</p>
+                <p class="truncate text-sm font-medium text-text">{{ item.name | productLabel: '': item.productId }}</p>
                 <p class="text-xs text-text-sub">{{ item.variant | tokenLabel }} · {{ 'CHECKOUT.QTY' | translate }} {{ item.quantity }}</p>
               </div>
               <p class="text-sm font-semibold text-secondary">EGP {{ item.price * item.quantity | number:'1.0-0' }}</p>
