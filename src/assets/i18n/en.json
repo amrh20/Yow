@@ -170,6 +170,8 @@
     "FROM": "From",
     "TO": "To",
     "AND_UP": "& up",
+    "RATING_CHIP": "{{min}} & up",
+    "PRICE_CHIP": "EGP {{from}} – {{to}}",
     "EMPTY": "Nothing matches this filter.",
     "EMPTY_HINT": "Try a different category, rating, or price range — or clear filters to see all products.",
     "LOADING": "Loading products…",

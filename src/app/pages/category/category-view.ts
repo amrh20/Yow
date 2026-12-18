@@ -14,6 +14,16 @@ import { LogoLoaderComponent } from '../../ui/logo-loader';
 
 type SortKey = 'featured' | 'price-asc' | 'price-desc';
 
+type ActiveFilterKind = 'category' | 'sale' | 'rating' | 'price';
+
+export interface ActiveFilterChip {
+  id: string;
+  kind: ActiveFilterKind;
+  labelKey?: string;
+  labelParams?: Record<string, string | number>;
+  category?: Category;
+}
+
 const PAGE_SIZE = 9;
 
 const RATING_OPTIONS = [
@@ -144,6 +154,44 @@ export class CategoryViewComponent {
 
   readonly priceDrag = signal<'from' | 'to' | null>(null);
   private priceTrack: HTMLElement | null = null;
+
+  readonly activeFilters = computed<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    const current = this.category();
+    if (current) {
+      chips.push({ id: `category:${current.slug}`, kind: 'category', category: current });
+    }
+    if (this.saleOnly()) {
+      chips.push({ id: 'sale', kind: 'sale', labelKey: 'SHOP.SALE_ONLY' });
+    }
+    const rating = this.minRating();
+    if (rating != null) {
+      chips.push({
+        id: `rating:${rating}`,
+        kind: 'rating',
+        labelKey: 'SHOP.RATING_CHIP',
+        labelParams: { min: rating },
+      });
+    }
+    const bounds = this.priceBounds();
+    const from = this.committedMinPrice();
+    const to = this.committedMaxPrice();
+    const priceActive =
+      !!bounds &&
+      ((from != null && from !== bounds.min) || (to != null && to !== bounds.max));
+    if (priceActive && bounds) {
+      chips.push({
+        id: 'price',
+        kind: 'price',
+        labelKey: 'SHOP.PRICE_CHIP',
+        labelParams: {
+          from: from ?? bounds.min,
+          to: to ?? bounds.max,
+        },
+      });
+    }
+    return chips;
+  });
 
   ratingCount(min: number): number {
     return this.facets()?.ratings.find((entry) => entry.min === min)?.count ?? 0;
@@ -382,6 +430,30 @@ export class CategoryViewComponent {
     this.page.set(1);
     this.closeFilters();
     void this.router.navigate(['/shop'], { replaceUrl: true });
+  }
+
+  removeFilter(chip: ActiveFilterChip): void {
+    switch (chip.kind) {
+      case 'category':
+        void this.router.navigate(['/shop'], { queryParamsHandling: 'merge' });
+        return;
+      case 'sale':
+        this.toggleSale(false);
+        return;
+      case 'rating':
+        this.minRating.set(null);
+        this.page.set(1);
+        this.syncQueryParams();
+        return;
+      case 'price':
+        this.priceFrom.set(null);
+        this.priceTo.set(null);
+        this.committedMinPrice.set(null);
+        this.committedMaxPrice.set(null);
+        this.page.set(1);
+        this.syncQueryParams();
+        return;
+    }
   }
 
   private parsePrice(value: string, fallback: number): number {
