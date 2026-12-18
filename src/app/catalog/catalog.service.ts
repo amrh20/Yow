@@ -10,6 +10,7 @@ export interface Category {
   slug: string;
   name: string;
   nameAr: string;
+  nameEn?: string;
   image: string;
   backgroundImage?: string | null;
 }
@@ -46,7 +47,11 @@ export interface Product {
   images: string[];
   description: string;
   nameAr: string;
+  nameEn?: string;
   descriptionAr: string;
+  descriptionEn?: string;
+  categoryAr?: string;
+  categoryEn?: string;
   options: ProductOption[];
   variants: ProductVariant[];
   /** First available combination. Used when adding from a product card. */
@@ -85,6 +90,8 @@ export interface ProductDetail extends Product {
 interface StoreCategoryResponse {
   id: string;
   name: string;
+  nameEn?: string;
+  nameAr?: string;
   slug: string;
   imageUrl?: string | null;
   image?: string | null;
@@ -96,8 +103,12 @@ interface StoreCategoryResponse {
 export interface StoreProductListItem {
   id: string;
   name: string;
+  nameEn?: string;
+  nameAr?: string;
   thumbnail: string;
   category: string;
+  categoryEn?: string;
+  categoryAr?: string;
   backgroundImage?: string | null;
   price: number;
   discountValue?: number | null;
@@ -124,7 +135,11 @@ interface StoreProductListResponse {
 interface StoreProductDetailResponse {
   id: string;
   name: string;
+  nameEn?: string;
+  nameAr?: string;
   category: string;
+  categoryEn?: string;
+  categoryAr?: string;
   backgroundImage?: string | null;
   price: number;
   discountValue: number | null;
@@ -135,6 +150,8 @@ interface StoreProductDetailResponse {
   hotDealEndDate?: string;
   discountPercentage?: number | null;
   description: string;
+  descriptionEn?: string;
+  descriptionAr?: string;
   media: Array<{ url: string; isThumbnail: boolean }>;
   variants: VariantGroup[];
   combinations: Array<{
@@ -191,8 +208,9 @@ export class CatalogService {
           return {
             id: item.id,
             slug: item.slug,
-            name: item.name,
-            nameAr: item.name,
+            name: item.nameEn || item.name,
+            nameEn: item.nameEn || item.name,
+            nameAr: item.nameAr || '',
             image: resolveAssetUrl(item.imageUrl || item.image || item.thumbnail),
             backgroundImage: backgroundImage || null,
           };
@@ -312,11 +330,18 @@ export class CatalogService {
   private mapStoreProductFields(item: {
     id: string;
     name: string;
+    nameEn?: string;
+    nameAr?: string;
     category: string;
+    categoryEn?: string;
+    categoryAr?: string;
     backgroundImage?: string | null;
     price: number;
     finalPrice: number;
     thumbnail?: string;
+    description?: string;
+    descriptionEn?: string;
+    descriptionAr?: string;
     isBestSeller?: boolean;
     isNewProduct?: boolean;
     isHotDealActive?: boolean;
@@ -334,12 +359,21 @@ export class CatalogService {
       item.discountPercentage ??
       (onSale ? CatalogService.computeDiscountPercentage(basePrice, finalPrice) : null);
     const backgroundImage = resolveAssetUrl(item.backgroundImage) || null;
+    const nameEn = item.nameEn || item.name;
+    const nameAr = item.nameAr || '';
+    const categoryEn = item.categoryEn || item.category;
+    const categoryAr = item.categoryAr || '';
+    const descriptionEn = item.descriptionEn || item.description || '';
+    const descriptionAr = item.descriptionAr || '';
 
     return {
       id: item.id,
-      name: item.name,
-      nameAr: item.name,
-      category: item.category,
+      name: nameEn,
+      nameEn,
+      nameAr,
+      category: categoryEn,
+      categoryEn,
+      categoryAr,
       price: finalPrice,
       basePrice,
       finalPrice,
@@ -356,8 +390,9 @@ export class CatalogService {
       image: resolveAssetUrl(item.thumbnail ?? ''),
       backgroundImage,
       images: [resolveAssetUrl(item.thumbnail ?? '')],
-      description: '',
-      descriptionAr: '',
+      description: descriptionEn,
+      descriptionEn,
+      descriptionAr,
       options: [],
       variants: [],
     };
@@ -390,11 +425,18 @@ export class CatalogService {
     const mapped = this.mapStoreProductFields({
       id: item.id,
       name: item.name,
+      nameEn: item.nameEn,
+      nameAr: item.nameAr,
       category: item.category,
+      categoryEn: item.categoryEn,
+      categoryAr: item.categoryAr,
       backgroundImage: item.backgroundImage,
       price: item.price,
       finalPrice: item.finalPrice,
       thumbnail: thumbnail,
+      description: item.description,
+      descriptionEn: item.descriptionEn,
+      descriptionAr: item.descriptionAr,
       isBestSeller: item.isBestSeller,
       isNewProduct: item.isNewProduct,
       isHotDealActive: item.isHotDealActive,

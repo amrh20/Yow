@@ -18,7 +18,7 @@ const AR: Record<string, string> = {
   Work: 'العمل',
 };
 
-/** API often stores bilingual labels as "English | العربية". */
+/** Prefer dedicated locale fields; fall back to legacy "English | العربية". */
 export function pickLocaleLabel(value: string, lang: string): string {
   if (!value) {
     return value;
@@ -32,6 +32,15 @@ export function pickLocaleLabel(value: string, lang: string): string {
   return lang === 'ar' ? ar || en : en || ar;
 }
 
+function pickPair(en: string, ar: string, lang: string): string {
+  const english = (en || '').trim();
+  const arabic = (ar || '').trim();
+  if (english || arabic) {
+    return lang === 'ar' ? arabic || english : english || arabic;
+  }
+  return '';
+}
+
 @Pipe({ name: 'productLabel', pure: false })
 export class ProductLabelPipe {
   private readonly catalog = inject(CatalogService);
@@ -43,15 +52,16 @@ export class ProductLabelPipe {
     if (!product) {
       return pickLocaleLabel(fallback, lang);
     }
-    const raw =
-      lang === 'ar'
-        ? field === 'description'
-          ? product.descriptionAr
-          : product.nameAr
-        : field === 'description'
-          ? product.description
-          : product.name;
-    return pickLocaleLabel(raw || fallback, lang);
+    if (field === 'description') {
+      const localized = pickPair(
+        product.descriptionEn || product.description,
+        product.descriptionAr,
+        lang,
+      );
+      return localized || pickLocaleLabel(fallback, lang);
+    }
+    const localized = pickPair(product.nameEn || product.name, product.nameAr, lang);
+    return localized || pickLocaleLabel(fallback, lang);
   }
 }
 
@@ -61,8 +71,8 @@ export class CategoryLabelPipe {
 
   transform(name: string, nameAr: string): string {
     const lang = this.translate.getCurrentLang() || 'en';
-    const raw = lang === 'ar' ? nameAr || name : name || nameAr;
-    return pickLocaleLabel(raw, lang);
+    const localized = pickPair(name, nameAr, lang);
+    return localized || pickLocaleLabel(name || nameAr, lang);
   }
 }
 

@@ -7,7 +7,7 @@ import { LoginComponent } from '../auth/login/login';
 import { CustomerAuthService } from '../auth/customer-auth.service';
 import { CartService } from '../cart/cart.service';
 import { PackingService } from '../ui/packing.service';
-import { ProductLabelPipe } from '../i18n/localize';
+import { CategoryLabelPipe, ProductLabelPipe } from '../i18n/localize';
 import { WishlistService } from '../wishlist/wishlist.service';
 import { Product, VariantGroup } from './catalog.service';
 
@@ -15,7 +15,7 @@ export type ProductCardVariant = 'card' | 'small' | 'list';
 
 @Component({
   selector: 'app-product-card',
-  imports: [DecimalPipe, RouterLink, TranslatePipe, ProductLabelPipe, LoginComponent],
+  imports: [DecimalPipe, RouterLink, TranslatePipe, ProductLabelPipe, CategoryLabelPipe, LoginComponent],
   templateUrl: './product-card.html',
 })
 export class ProductCardComponent {

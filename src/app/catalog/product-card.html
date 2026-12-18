@@ -25,7 +25,7 @@
       </a>
       @if (product().category) {
       <span class="mt-2 inline-flex rounded bg-surface-soft px-2 py-0.5 text-xs font-medium text-text-sub">
-        {{ product().category }}
+        {{ product().category | categoryLabel: (product().categoryAr ?? '') }}
       </span>
       }
       @if ((product().reviewsCount || 0) > 0) {
@@ -166,7 +166,7 @@
 
       @if (product().category && variant() !== 'small') {
       <span class="inline-flex w-fit rounded bg-surface-soft px-2 py-0.5 text-xs font-medium text-text-sub md:text-sm">
-        {{ product().category }}
+        {{ product().category | categoryLabel: (product().categoryAr ?? '') }}
       </span>
       }
     </div>

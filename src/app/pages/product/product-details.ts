@@ -11,7 +11,7 @@ import { LogoLoaderComponent } from '../../ui/logo-loader';
 import { CartService } from '../../cart/cart.service';
 import { PackingService } from '../../ui/packing.service';
 import { CatalogService, ProductDetail } from '../../catalog/catalog.service';
-import { ProductLabelPipe, TokenLabelPipe } from '../../i18n/localize';
+import { CategoryLabelPipe, ProductLabelPipe, TokenLabelPipe } from '../../i18n/localize';
 import { Review, ReviewsService } from '../../reviews/reviews.service';
 import { ToastService } from '../../ui/toast.service';
 import { WishlistService } from '../../wishlist/wishlist.service';
@@ -24,6 +24,7 @@ import { WishlistService } from '../../wishlist/wishlist.service';
     RouterLink,
     TranslatePipe,
     ProductLabelPipe,
+    CategoryLabelPipe,
     TokenLabelPipe,
     PageShellComponent,
     LogoLoaderComponent,
@@ -98,6 +99,7 @@ export class ProductDetailsComponent {
     if (item?.category) {
       items.push({
         label: item.category,
+        labelAr: item.categoryAr,
         link: this.categorySlug() ? ['/category', this.categorySlug()] : undefined,
       });
     }
