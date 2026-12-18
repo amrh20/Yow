@@ -57,18 +57,27 @@
 
       <div class="order-3 flex min-w-0 flex-col lg:order-none">
         <div class="flex items-start justify-between gap-3">
-          <h1 class="min-w-0 text-xl font-semibold leading-snug tracking-tight text-text sm:text-2xl">
+          <h1 class="min-w-0 text-base font-semibold leading-snug tracking-tight text-text sm:text-xl md:text-2xl">
             {{ item.name | productLabel: item.id }}
           </h1>
           <div class="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-soft text-secondary"
+              class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-soft transition-transform active:scale-90"
+              [class.text-primary]="favorite()"
+              [class.text-secondary]="!favorite()"
               [attr.aria-label]="'PRODUCT.WISHLIST' | translate"
               [attr.aria-pressed]="favorite()"
               (click)="toggleFavorite()"
             >
-              <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" [attr.fill]="favorite() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.7">
+              <svg
+                class="h-[18px] w-[18px]"
+                [class.animate-wishlist-pop]="favorite()"
+                viewBox="0 0 24 24"
+                [attr.fill]="favorite() ? 'currentColor' : 'none'"
+                stroke="currentColor"
+                stroke-width="1.7"
+              >
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.5s-6.5-4.1-8.4-8.1C2.2 9.6 3.4 6.5 6.6 5.8c1.8-.4 3.5.3 4.4 1.7 1-1.4 2.6-2.1 4.4-1.7 3.2.7 4.4 3.8 3 6.6-1.9 4-8.4 8.1-8.4 8.1Z" />
               </svg>
             </button>

@@ -20,7 +20,7 @@
   </a>
   <div class="flex min-w-0 flex-1 flex-col justify-between gap-3">
     <div>
-      <a [routerLink]="['/product', product().id]" class="line-clamp-2 text-base font-medium text-text">
+      <a [routerLink]="['/product', product().id]" class="line-clamp-2 text-sm font-medium text-text md:text-base">
         {{ product().name | productLabel: product().id }}
       </a>
       @if (product().category) {
@@ -60,7 +60,7 @@
           <span class="rounded bg-card-pink px-2 py-0.5 text-xs font-medium text-text">-{{ discount }}%</span>
         </div>
         }
-        <p class="text-xl font-semibold text-secondary">EGP {{ product().finalPrice | number: '1.0-0' }}</p>
+        <p class="text-lg font-semibold text-secondary md:text-xl">EGP {{ product().finalPrice | number: '1.0-0' }}</p>
       </div>
       @if (hasSelectableVariants) {
       <a [routerLink]="['/product', product().id]"
@@ -106,21 +106,22 @@
     </div>
     }
     <button type="button"
-      class="absolute end-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm"
+      class="absolute end-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm transition-transform active:scale-90"
       [attr.aria-label]="'PRODUCT.WISHLIST' | translate" [attr.aria-pressed]="isFavorite()"
       (click)="onToggleFavorite($event)">
-      <span class="block h-[13px] w-[15px]" [class.bg-primary]="isFavorite()" [class.bg-muted]="!isFavorite()" style="
+      @if (isFavorite()) {
+      <img src="/assets/icons/header/heart-filled.svg" alt="" width="15" height="13"
+        class="h-[13px] w-[15px] animate-wishlist-pop" aria-hidden="true" />
+      } @else {
+      <span class="block h-[13px] w-[15px] bg-muted" style="
             -webkit-mask: url('/assets/icons/header/heart.svg') center / contain no-repeat;
             mask: url('/assets/icons/header/heart.svg') center / contain no-repeat;
           " aria-hidden="true"></span>
+      }
     </button>
     @if (product().isHotDealActive) {
-    <div class="absolute inset-x-0 bottom-0 bg-error px-2 py-1 text-center text-[11px] font-semibold text-white" style="height: 30px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 16px;
-        background: rgb(200, 16, 46);">
+    <div
+      class="absolute inset-x-0 bottom-0 flex min-h-[1.75rem] items-center justify-center bg-[rgb(200,16,46)] px-1.5 py-1 text-center text-[10px] font-semibold leading-tight text-white md:min-h-[1.875rem] md:text-[11px]">
       @if (remainingDealDays === 1) {
       {{ 'PRODUCT.HOT_DEAL_TODAY' | translate }}
       } @else if (remainingDealDays !== null && remainingDealDays > 1) {
@@ -135,7 +136,7 @@
   <div class="flex flex-1 flex-col gap-3 p-3 md:gap-4 md:p-4" [class.p-3]="variant() === 'small'">
     <div class="flex flex-col gap-2">
       <a [routerLink]="['/product', product().id]"
-        class="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5 text-text md:text-base">
+        class="line-clamp-2 min-h-[2.25rem] text-xs font-medium leading-4 text-text md:min-h-[2.5rem] md:text-base md:leading-5">
         {{ product().name | productLabel: product().id }}
       </a>
 
@@ -177,8 +178,9 @@
         <span class="rounded bg-card-pink px-2 py-0.5 text-xs font-medium text-text">-{{ discount }}%</span>
       </div>
       }
-      <p class="font-semibold text-secondary" [class.text-xl]="variant() === 'small'"
-        [class.text-2xl]="variant() !== 'small'" [class.leading-8]="variant() !== 'small'">
+      <p class="font-semibold text-secondary" [class.text-base]="variant() === 'small'"
+        [class.md:text-xl]="variant() === 'small'" [class.text-lg]="variant() !== 'small'"
+        [class.md:text-2xl]="variant() !== 'small'" [class.md:leading-8]="variant() !== 'small'">
         EGP {{ product().finalPrice | number: '1.0-0' }}
       </p>
     </div>

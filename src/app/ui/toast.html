@@ -1,18 +1,36 @@
 <div class="pointer-events-none fixed inset-x-0 bottom-24 z-[110] flex flex-col items-center gap-2 px-4 md:bottom-6">
   @for (toast of toasts(); track toast.id) {
-    <div class="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl bg-black px-3 py-3 text-white shadow-lg">
-      @if (toast.message) {
-        <p class="min-w-0 flex-1 text-sm">{{ toast.message }}</p>
-      } @else {
-      <img [src]="toast.image" alt="" class="h-12 w-12 shrink-0 rounded-lg object-cover" />
-      <div class="min-w-0 flex-1">
-        <p class="text-xs font-medium text-white/70">{{ 'PRODUCT.ADDED' | translate }}</p>
-        <p class="truncate text-sm font-medium">{{ toast.name ?? '' | productLabel: (toast.productId ?? '') }}</p>
+    @if (toast.message) {
+      <div
+        class="toast-celebrate pointer-events-auto relative flex w-full max-w-sm items-center gap-3 overflow-hidden rounded-2xl bg-success px-4 py-3.5 text-white shadow-lg"
+        role="status"
+      >
+        <span class="toast-sparkle toast-sparkle--1" aria-hidden="true"></span>
+        <span class="toast-sparkle toast-sparkle--2" aria-hidden="true"></span>
+        <span class="toast-sparkle toast-sparkle--3" aria-hidden="true"></span>
+        <span class="toast-sparkle toast-sparkle--4" aria-hidden="true"></span>
+        <span class="toast-sparkle toast-sparkle--5" aria-hidden="true"></span>
+        <span
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20"
+          aria-hidden="true"
+        >
+          <svg class="h-4 w-4 animate-wishlist-pop" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 10.5 8.2 13.8 15 6.5" />
+          </svg>
+        </span>
+        <p class="min-w-0 flex-1 text-sm font-medium">{{ toast.message }}</p>
       </div>
-      <a routerLink="/cart" class="shrink-0 text-xs font-semibold text-primary" (click)="dismiss(toast.id)">
-        {{ 'NAV.CART' | translate }}
-      </a>
-      }
-    </div>
+    } @else {
+      <div class="toast-enter pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl bg-black px-3 py-3 text-white shadow-lg">
+        <img [src]="toast.image" alt="" class="h-12 w-12 shrink-0 rounded-lg object-cover" />
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-medium text-white/70">{{ 'PRODUCT.ADDED' | translate }}</p>
+          <p class="truncate text-sm font-medium">{{ toast.name ?? '' | productLabel: (toast.productId ?? '') }}</p>
+        </div>
+        <a routerLink="/cart" class="shrink-0 text-xs font-semibold text-primary" (click)="dismiss(toast.id)">
+          {{ 'NAV.CART' | translate }}
+        </a>
+      </div>
+    }
   }
 </div>

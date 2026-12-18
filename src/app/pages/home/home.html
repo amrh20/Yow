@@ -22,7 +22,7 @@
 }
 
 <section
-  class="relative left-1/2 w-screen -translate-x-1/2"
+  class="relative w-screen max-w-[100vw] ml-[calc(50%-50vw)]"
   [class.-mt-6]="!activeOrder()"
   [class.md:-mt-8]="!activeOrder()"
 >
@@ -117,7 +117,7 @@
 </section>
 
 @if (categories().length > 0) {
-  <section class="mt-16 md:mt-20">
+  <section class="mt-12 md:mt-20">
     <h2 class="text-center text-heading-6 font-semibold text-secondary">
       {{ 'HOME.SHOP_BY_CATEGORY' | translate }}
     </h2>
@@ -147,7 +147,7 @@
 }
 
 @if (promotionalProducts().length > 0) {
-  <section class="relative left-1/2 mt-16 w-screen -translate-x-1/2 bg-surface-soft py-16 md:mt-20 md:py-20">
+  <section class="relative mt-16 w-screen max-w-[100vw] ml-[calc(50%-50vw)] bg-surface-soft py-16 md:mt-20 md:py-20">
     <div class="mx-auto w-full max-w-content px-4 md:px-8">
       <h2 class="text-center text-heading-6 font-semibold text-secondary">
         {{ 'HOME.SPECIAL_OFFERS_LEAD' | translate }}
@@ -247,7 +247,7 @@
   </div>
 </section>
 
-<section class="relative left-1/2 mt-16 flex w-screen -translate-x-1/2 flex-wrap items-center justify-center gap-2 bg-surface-gray px-4 py-8 text-center sm:px-6">
+<section class="relative mt-16 flex w-screen max-w-[100vw] ml-[calc(50%-50vw)] flex-wrap items-center justify-center gap-2 bg-surface-gray px-4 py-8 text-center sm:px-6">
   <p class="text-body-5 text-text-body">{{ 'HOME.QUANTA' | translate }}</p>
   <img src="assets/icons/QV-Logo.svg" alt="Quanto Ventures" class="h-6 w-auto" />
 </section>

@@ -53,37 +53,180 @@
   --color-card-blue: 217 246 255; /* #D9F6FF */
 
   /* —— Typography (Figma Text styles: size / line-height) —— */
-  /* Body Texts */
-  --text-body-1: 12px;
-  --leading-body-1: 16px;
-  --text-body-2: 12px;
-  --leading-body-2: 16px;
-  --text-body-3: 16px;
-  --leading-body-3: 20px;
-  --text-body-4: 16px;
-  --leading-body-4: 24px;
-  --text-body-5: 14px;
-  --leading-body-5: 18px;
-  --text-body-6: 14px;
-  --leading-body-6: 24px;
+  /* Body Texts — mobile-first */
+  --text-body-1: 11px;
+  --leading-body-1: 15px;
+  --text-body-2: 11px;
+  --leading-body-2: 15px;
+  --text-body-3: 14px;
+  --leading-body-3: 18px;
+  --text-body-4: 14px;
+  --leading-body-4: 20px;
+  --text-body-5: 13px;
+  --leading-body-5: 17px;
+  --text-body-6: 13px;
+  --leading-body-6: 20px;
 
-  /* Heading Title */
-  --text-heading-1: 14px;
-  --leading-heading-1: 18px;
-  --text-heading-2: 16px;
-  --leading-heading-2: 20px;
-  --text-heading-3: 18px;
-  --leading-heading-3: 26px;
-  --text-heading-4: 20px;
-  --leading-heading-4: 24px;
-  --text-heading-5: 24px;
-  --leading-heading-5: 28px;
-  --text-heading-6: 28px;
-  --leading-heading-6: 32px;
+  /* Heading Title — mobile-first (scaled down for smaller screens) */
+  --text-heading-1: 12px;
+  --leading-heading-1: 16px;
+  --text-heading-2: 14px;
+  --leading-heading-2: 18px;
+  --text-heading-3: 15px;
+  --leading-heading-3: 22px;
+  --text-heading-4: 17px;
+  --leading-heading-4: 22px;
+  --text-heading-5: 20px;
+  --leading-heading-5: 24px;
+  --text-heading-6: 22px;
+  --leading-heading-6: 26px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --text-body-1: 12px;
+    --leading-body-1: 16px;
+    --text-body-2: 12px;
+    --leading-body-2: 16px;
+    --text-body-3: 16px;
+    --leading-body-3: 20px;
+    --text-body-4: 16px;
+    --leading-body-4: 24px;
+    --text-body-5: 14px;
+    --leading-body-5: 18px;
+    --text-body-6: 14px;
+    --leading-body-6: 24px;
+
+    --text-heading-1: 14px;
+    --leading-heading-1: 18px;
+    --text-heading-2: 16px;
+    --leading-heading-2: 20px;
+    --text-heading-3: 18px;
+    --leading-heading-3: 26px;
+    --text-heading-4: 20px;
+    --leading-heading-4: 24px;
+    --text-heading-5: 24px;
+    --leading-heading-5: 28px;
+    --text-heading-6: 28px;
+    --leading-heading-6: 32px;
+  }
 }
 
 body {
   @apply bg-surface font-sans text-black antialiased;
+}
+
+@keyframes wishlist-pop {
+  0% {
+    transform: scale(0.5);
+  }
+  55% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes toast-celebrate-in {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.86);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.04);
+  }
+  75% {
+    transform: translateY(2px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-sparkle {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--sparkle-x), var(--sparkle-y)) scale(1) rotate(40deg);
+  }
+}
+
+.animate-wishlist-pop {
+  animation: wishlist-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.toast-enter {
+  animation: toast-celebrate-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toast-celebrate {
+  animation: toast-celebrate-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toast-sparkle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: #fdda47;
+  pointer-events: none;
+  animation: toast-sparkle 0.85s ease-out both;
+}
+
+.toast-sparkle--1 {
+  --sparkle-x: -42px;
+  --sparkle-y: -28px;
+  background: #fff;
+  animation-delay: 0.05s;
+}
+
+.toast-sparkle--2 {
+  --sparkle-x: 48px;
+  --sparkle-y: -24px;
+  width: 5px;
+  height: 5px;
+  background: #fdda47;
+  animation-delay: 0.1s;
+}
+
+.toast-sparkle--3 {
+  --sparkle-x: -36px;
+  --sparkle-y: 22px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #fff8b3;
+  animation-delay: 0.12s;
+}
+
+.toast-sparkle--4 {
+  --sparkle-x: 40px;
+  --sparkle-y: 20px;
+  width: 7px;
+  height: 3px;
+  background: #fff;
+  animation-delay: 0.08s;
+}
+
+.toast-sparkle--5 {
+  --sparkle-x: 8px;
+  --sparkle-y: -34px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #d0f4de;
+  animation-delay: 0.15s;
 }
 
 .font-ar {
