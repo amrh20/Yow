@@ -4,7 +4,9 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
+import { AuthDialogService } from '../auth/auth-dialog.service';
 import { CustomerAuthService } from '../auth/customer-auth.service';
+import { LoginComponent } from '../auth/login/login';
 import { CartService } from '../cart/cart.service';
 import { CatalogService, Product } from '../catalog/catalog.service';
 import { CategoryLabelPipe, ProductLabelPipe } from '../i18n/localize';
@@ -28,6 +30,7 @@ import { WishlistService } from '../wishlist/wishlist.service';
     PackingBagComponent,
     LocationPromptComponent,
     DeliveryAddressDialogComponent,
+    LoginComponent,
     CategoryLabelPipe,
     ProductLabelPipe,
     DecimalPipe,
@@ -40,6 +43,7 @@ export class LayoutComponent implements OnInit {
   private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
   private readonly auth = inject(CustomerAuthService);
+  private readonly authDialog = inject(AuthDialogService);
   private readonly cart = inject(CartService);
   private readonly wishlist = inject(WishlistService);
   private readonly profile = inject(CustomerProfileService);
@@ -72,6 +76,7 @@ export class LayoutComponent implements OnInit {
   readonly searching = signal(false);
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   readonly showAddressDialog = signal(false);
+  readonly authDialogOpen = this.authDialog.isOpen;
   readonly cartCount = this.cart.count;
   readonly wishlistCount = this.wishlist.count;
   readonly showLocationPrompt = this.location.showPrompt;
@@ -252,6 +257,14 @@ export class LayoutComponent implements OnInit {
 
   closeAddressDialog(): void {
     this.showAddressDialog.set(false);
+  }
+
+  closeAuthDialog(): void {
+    this.authDialog.close();
+  }
+
+  onAuthDialogAuthenticated(): void {
+    this.authDialog.complete();
   }
 
   private syncMobileTab(url: string): void {

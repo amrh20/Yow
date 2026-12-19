@@ -401,6 +401,24 @@
     <app-delivery-address-dialog (closed)="closeAddressDialog()" />
   }
 
+  @if (authDialogOpen()) {
+    <div
+      class="fixed inset-0 z-[210] flex items-center justify-center bg-black/40 p-4"
+      (click)="closeAuthDialog()"
+    >
+      <div class="relative w-full max-w-md" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          class="absolute end-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full text-lg text-text-sub hover:bg-surface-gray hover:text-text"
+          (click)="closeAuthDialog()"
+        >
+          ×
+        </button>
+        <app-login [embed]="true" (authenticated)="onAuthDialogAuthenticated()" />
+      </div>
+    </div>
+  }
+
   <app-toast />
   <app-packing-bag />
 </div>

@@ -6,6 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
+import { AuthDialogService } from '../../auth/auth-dialog.service';
 import { PageCrumb, PageShellComponent } from '../../layout/page-shell';
 import { LogoLoaderComponent } from '../../ui/logo-loader';
 import { CartService } from '../../cart/cart.service';
@@ -40,6 +41,7 @@ export class ProductDetailsComponent {
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);
   private readonly wishlist = inject(WishlistService);
+  private readonly authDialog = inject(AuthDialogService);
   private readonly route = inject(ActivatedRoute);
 
   readonly activeIndex = signal(0);
@@ -255,9 +257,13 @@ export class ProductDetailsComponent {
 
   toggleFavorite(): void {
     const id = this.product()?.id;
-    if (id) {
-      this.wishlist.toggleFavorite(id);
+    if (!id) {
+      return;
     }
+    if (!this.authDialog.ensureLoggedIn(() => this.wishlist.toggleFavorite(id))) {
+      return;
+    }
+    this.wishlist.toggleFavorite(id);
   }
 
   async shareProduct(): Promise<void> {

@@ -192,12 +192,3 @@
   </div>
 </article>
 }
-
-@if (authDialogOpen()) {
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="closeAuthDialog()">
-  <div class="relative w-full max-w-md" (click)="$event.stopPropagation()">
-    <button type="button" class="absolute end-3 top-3 z-10 text-sm text-muted" (click)="closeAuthDialog()">×</button>
-    <app-login [embed]="true" (authenticated)="onAuthenticated()" />
-  </div>
-</div>
-}

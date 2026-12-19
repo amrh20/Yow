@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -10,7 +11,7 @@ import { CustomerAuthService } from '../customer-auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PageShellComponent],
+  imports: [NgTemplateOutlet, ReactiveFormsModule, RouterLink, TranslatePipe, PageShellComponent],
   templateUrl: './login.html',
 })
 export class LoginComponent {

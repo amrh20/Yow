@@ -1,44 +1,52 @@
-<app-page-shell [crumbs]="crumbs" [bare]="embed()">
-<section class="mx-auto w-full max-w-md rounded-[28px] border border-border bg-white p-6 shadow-sm sm:p-8">
-  <h1 class="text-xl font-semibold tracking-tight text-secondary">{{ 'AUTH.SIGN_IN' | translate }}</h1>
-  <p class="mt-1 text-sm text-text-sub">{{ 'AUTH.SIGN_IN_HINT' | translate }}</p>
+@if (embed()) {
+  <ng-container *ngTemplateOutlet="loginForm" />
+} @else {
+  <app-page-shell [crumbs]="crumbs">
+    <ng-container *ngTemplateOutlet="loginForm" />
+  </app-page-shell>
+}
 
-  <form class="mt-8 space-y-5" [formGroup]="form" (ngSubmit)="submit()">
-    <label class="block">
-      <span class="text-sm font-medium text-text">{{ 'AUTH.MOBILE' | translate }}</span>
-      <input
-        type="tel"
-        formControlName="mobile"
-        autocomplete="tel"
-        class="mt-1.5 h-12 w-full rounded-full border border-light bg-white px-4 text-sm text-text outline-none placeholder:text-text-sub focus:border-secondary"
-      />
-    </label>
-    <label class="block">
-      <span class="text-sm font-medium text-text">{{ 'AUTH.PASSWORD' | translate }}</span>
-      <input
-        type="password"
-        formControlName="password"
-        autocomplete="current-password"
-        class="mt-1.5 h-12 w-full rounded-full border border-light bg-white px-4 text-sm text-text outline-none placeholder:text-text-sub focus:border-secondary"
-      />
-    </label>
+<ng-template #loginForm>
+  <section class="mx-auto w-full max-w-md rounded-[28px] border border-border bg-white p-6 shadow-sm sm:p-8">
+    <h1 class="text-xl font-semibold tracking-tight text-secondary">{{ 'AUTH.SIGN_IN' | translate }}</h1>
+    <p class="mt-1 text-sm text-text-sub">{{ 'AUTH.SIGN_IN_HINT' | translate }}</p>
 
-    @if (error()) {
-      <p class="text-sm text-error">{{ error() | translate }}</p>
-    }
+    <form class="mt-8 space-y-5" [formGroup]="form" (ngSubmit)="submit()">
+      <label class="block">
+        <span class="text-sm font-medium text-text">{{ 'AUTH.MOBILE' | translate }}</span>
+        <input
+          type="tel"
+          formControlName="mobile"
+          autocomplete="tel"
+          class="mt-1.5 h-12 w-full rounded-full border border-light bg-white px-4 text-sm text-text outline-none placeholder:text-text-sub focus:border-secondary"
+        />
+      </label>
+      <label class="block">
+        <span class="text-sm font-medium text-text">{{ 'AUTH.PASSWORD' | translate }}</span>
+        <input
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          class="mt-1.5 h-12 w-full rounded-full border border-light bg-white px-4 text-sm text-text outline-none placeholder:text-text-sub focus:border-secondary"
+        />
+      </label>
 
-    <button
-      type="submit"
-      class="inline-flex h-12 w-full items-center justify-center rounded-full bg-secondary text-sm font-medium text-white transition hover:bg-secondary/90 disabled:cursor-not-allowed disabled:bg-light disabled:text-muted"
-      [disabled]="loading()"
-    >
-      {{ 'AUTH.SIGN_IN' | translate }}
-    </button>
-  </form>
+      @if (error()) {
+        <p class="text-sm text-error">{{ error() | translate }}</p>
+      }
 
-  <div class="mt-6 flex items-center justify-between text-sm">
-    <a routerLink="/forgot-password" class="text-text-sub transition hover:text-secondary">{{ 'AUTH.FORGOT' | translate }}</a>
-    <a routerLink="/register" class="font-medium text-secondary transition hover:text-primary">{{ 'AUTH.CREATE' | translate }}</a>
-  </div>
-</section>
-</app-page-shell>
+      <button
+        type="submit"
+        class="inline-flex h-12 w-full items-center justify-center rounded-full bg-secondary text-sm font-medium text-white transition hover:bg-secondary/90 disabled:cursor-not-allowed disabled:bg-light disabled:text-muted"
+        [disabled]="loading()"
+      >
+        {{ 'AUTH.SIGN_IN' | translate }}
+      </button>
+    </form>
+
+    <div class="mt-6 flex items-center justify-between text-sm">
+      <a routerLink="/forgot-password" class="text-text-sub transition hover:text-secondary">{{ 'AUTH.FORGOT' | translate }}</a>
+      <a routerLink="/register" class="font-medium text-secondary transition hover:text-primary">{{ 'AUTH.CREATE' | translate }}</a>
+    </div>
+  </section>
+</ng-template>

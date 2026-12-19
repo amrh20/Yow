@@ -1,10 +1,9 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { LoginComponent } from '../auth/login/login';
-import { CustomerAuthService } from '../auth/customer-auth.service';
+import { AuthDialogService } from '../auth/auth-dialog.service';
 import { CartService } from '../cart/cart.service';
 import { PackingService } from '../ui/packing.service';
 import { CategoryLabelPipe, ProductLabelPipe } from '../i18n/localize';
@@ -15,12 +14,12 @@ export type ProductCardVariant = 'card' | 'small' | 'list';
 
 @Component({
   selector: 'app-product-card',
-  imports: [DecimalPipe, RouterLink, TranslatePipe, ProductLabelPipe, CategoryLabelPipe, LoginComponent],
+  imports: [DecimalPipe, RouterLink, TranslatePipe, ProductLabelPipe, CategoryLabelPipe],
   templateUrl: './product-card.html',
 })
 export class ProductCardComponent {
   private readonly translate = inject(TranslateService);
-  private readonly auth = inject(CustomerAuthService);
+  private readonly authDialog = inject(AuthDialogService);
   private readonly wishlist = inject(WishlistService);
   private readonly cart = inject(CartService);
   private readonly packing = inject(PackingService);
@@ -28,8 +27,6 @@ export class ProductCardComponent {
   readonly product = input.required<Product>();
   readonly variant = input<ProductCardVariant>('card');
   readonly bordered = input(false);
-  readonly authDialogOpen = signal(false);
-  private pendingFavoriteId: string | null = null;
 
   isFavorite(): boolean {
     return this.wishlist.isFavorite(this.product().id);
@@ -39,23 +36,9 @@ export class ProductCardComponent {
     event.stopPropagation();
     event.preventDefault();
     const productId = this.product().id;
-    if (!this.auth.isLoggedIn()) {
-      this.pendingFavoriteId = productId;
-      this.authDialogOpen.set(true);
+    if (!this.authDialog.ensureLoggedIn(() => this.wishlist.toggleFavorite(productId))) {
       return;
     }
-    this.wishlist.toggleFavorite(productId);
-  }
-
-  closeAuthDialog(): void {
-    this.authDialogOpen.set(false);
-    this.pendingFavoriteId = null;
-  }
-
-  onAuthenticated(): void {
-    const productId = this.pendingFavoriteId ?? this.product().id;
-    this.authDialogOpen.set(false);
-    this.pendingFavoriteId = null;
     this.wishlist.toggleFavorite(productId);
   }
 
