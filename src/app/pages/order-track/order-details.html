@@ -1,39 +1,67 @@
 <app-page-shell [crumbs]="crumbs">
 <section>
-  <a routerLink="/track" class="text-sm font-medium text-text-sub hover:text-secondary">{{ 'TRACK.BACK' | translate }}</a>
-
   @if (loading()) {
     <app-logo-loader [label]="'TRACK.LOADING' | translate" />
   } @else if (missing() || !order()) {
-    <p class="mt-6 rounded-[20px] border border-error/20 bg-error/10 px-4 py-3 text-sm text-error">
+    <a routerLink="/track" class="inline-flex items-center gap-1.5 text-sm font-medium text-text-sub transition hover:text-secondary">
+      <span aria-hidden="true" class="rtl:rotate-180">←</span>
+      {{ 'TRACK.BACK' | translate }}
+    </a>
+    <p class="mt-6 rounded-2xl border border-error/20 bg-error/10 px-4 py-3 text-sm text-error">
       {{ 'TRACK.NOT_FOUND' | translate }}
     </p>
   } @else if (order(); as order) {
-    <h1 class="mt-4 text-2xl font-semibold tracking-tight text-secondary">{{ 'TRACK.DETAILS' | translate }}</h1>
-    <p class="mt-1 text-sm text-text-sub">#{{ order.orderNumber || order.id }}</p>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0">
+        <a
+          [routerLink]="backLink"
+          [queryParams]="backQueryParams"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-text-sub transition hover:text-secondary"
+        >
+          <span aria-hidden="true" class="rtl:rotate-180">←</span>
+          {{ backLabelKey | translate }}
+        </a>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+          <h1 class="text-xl font-semibold tracking-tight text-secondary">
+            #{{ order.orderNumber || order.id }}
+          </h1>
+          <span
+            class="rounded-full px-2.5 py-1 text-xs font-semibold uppercase"
+            [ngClass]="getStatusClass(order.status)"
+          >
+            {{ order.status }}
+          </span>
+        </div>
+        @if (order.createdAt) {
+          <p class="mt-1 text-sm text-text-sub">{{ order.createdAt | date: 'mediumDate' }}</p>
+        }
+      </div>
+    </div>
 
     @if (phase() === 'CANCELLED') {
-      <p class="mt-6 rounded-[20px] border border-error/20 bg-error/10 px-4 py-3 text-sm font-medium text-error">
+      <p class="mt-6 rounded-2xl border border-error/20 bg-error/10 px-4 py-3 text-sm font-medium text-error">
         {{ 'STATUS.CANCELLED' | translate }}
       </p>
     }
 
-    <ol class="mt-8 flex items-start gap-0 overflow-x-auto pb-2">
+    <ol class="mt-8 flex items-start gap-0 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       @for (step of steps; track step; let i = $index; let last = $last) {
-        <li class="flex min-w-[5.5rem] flex-1 flex-col items-center">
+        <li class="flex min-w-[4.5rem] flex-1 flex-col items-center sm:min-w-[5.5rem]">
           <div class="flex w-full items-center">
             <span
               class="h-0.5 flex-1"
-              [class.bg-success]="i > 0 && reached(step)"
-              [class.bg-light]="i === 0 || !reached(step)"
+              [class.bg-emerald-500]="i > 0 && reached(step)"
+              [class.bg-black/10]="i === 0 || !reached(step)"
               [class.invisible]="i === 0"
             ></span>
             <span
               class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2"
-              [class.border-success]="reached(step)"
-              [class.bg-success]="reached(step)"
+              [class.border-emerald-500]="reached(step)"
+              [class.bg-emerald-500]="reached(step)"
+              [class.ring-4]="reached(step)"
+              [class.ring-emerald-500/15]="reached(step)"
               [class.text-white]="reached(step)"
-              [class.border-light]="!reached(step)"
+              [class.border-black/10]="!reached(step)"
               [class.bg-surface-gray]="!reached(step)"
             >
               @if (reached(step)) {
@@ -48,8 +76,8 @@
             </span>
             <span
               class="h-0.5 flex-1"
-              [class.bg-success]="!last && reached(steps[i + 1])"
-              [class.bg-light]="last || !reached(steps[i + 1])"
+              [class.bg-emerald-500]="!last && reached(steps[i + 1])"
+              [class.bg-black/10]="last || !reached(steps[i + 1])"
               [class.invisible]="last"
             ></span>
           </div>
@@ -64,42 +92,53 @@
       }
     </ol>
 
-    <div class="mt-4 rounded-[28px] border border-border bg-white p-6 shadow-sm">
-      <h2 class="text-lg font-semibold text-secondary">{{ 'TRACK.SUMMARY' | translate }}</h2>
-      <ul class="mt-5 space-y-4">
-        @for (item of order.items; track item.productId) {
-          <li class="flex items-center gap-3">
-            <img
-              [src]="item.thumbnail | assetUrl"
-              [alt]="item.productName | productLabel: '': item.productId"
-              class="h-14 w-12 shrink-0 rounded-xl bg-surface-gray object-cover"
-            />
-            <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium text-text">{{ item.productName | productLabel: '': item.productId }}</p>
-              <p class="text-xs text-text-sub">{{ 'CHECKOUT.QTY' | translate }} {{ item.quantity }}</p>
-              @if (canRateItems()) {
-                @if (item.isReviewed && item.review) {
-                  <span
-                    class="mt-1.5 inline-flex items-center gap-1 rounded-full bg-card-yellow px-2.5 py-0.5 text-xs font-semibold text-warning"
-                  >
-                    ★ {{ item.review.rating }}
-                  </span>
-                } @else if (!item.isReviewed) {
+    <div class="mt-6 overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+      <div class="p-5 sm:p-6">
+        <h2 class="text-lg font-semibold text-secondary">{{ 'TRACK.SUMMARY' | translate }}</h2>
+        <ul class="mt-5 divide-y divide-black/[0.05]">
+          @for (item of order.items; track item.productId) {
+            <li class="flex items-center gap-3 py-4 first:pt-0 last:pb-0">
+              <a
+                [routerLink]="['/product', item.productId]"
+                class="flex min-w-0 flex-1 items-center gap-3 transition hover:opacity-90"
+              >
+                <img
+                  [src]="item.thumbnail | assetUrl"
+                  [alt]="item.productName | productLabel: '': item.productId"
+                  class="h-14 w-12 shrink-0 rounded-xl border border-black/5 bg-surface-gray object-cover"
+                />
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-medium text-text transition group-hover:text-secondary">{{ item.productName | productLabel: '': item.productId }}</p>
+                  <p class="text-xs text-text-sub">{{ 'CHECKOUT.QTY' | translate }} {{ item.quantity }}</p>
+                  @if (canRateItems()) {
+                    @if (item.isReviewed && item.review) {
+                      <span
+                        class="mt-1.5 inline-flex items-center gap-1 rounded-full bg-card-yellow px-2.5 py-0.5 text-xs font-semibold text-warning"
+                      >
+                        ★ {{ item.review.rating }}
+                      </span>
+                    }
+                  }
+                </div>
+              </a>
+              <div class="flex shrink-0 flex-col items-end gap-1.5">
+                <p class="text-sm font-semibold text-secondary">EGP {{ item.lineTotal | number: '1.0-0' }}</p>
+                @if (canRateItems() && !item.isReviewed) {
                   <button
                     type="button"
-                    class="mt-1.5 inline-flex items-center rounded-full border border-border px-3 py-1 text-xs font-medium text-text transition hover:border-secondary"
+                    class="inline-flex items-center rounded-full border border-rose-200 px-3 py-1 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
                     (click)="openReview(item)"
                   >
                     {{ 'REVIEWS.RATE_PRODUCT' | translate }}
                   </button>
                 }
-              }
-            </div>
-            <p class="text-sm font-semibold text-secondary">EGP {{ item.lineTotal | number: '1.0-0' }}</p>
-          </li>
-        }
-      </ul>
-      <dl class="mt-6 space-y-2 border-t border-border pt-4 text-sm">
+              </div>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <dl class="space-y-2 border-t border-black/[0.06] bg-black/[0.015] px-5 py-4 text-sm sm:px-6">
         <div class="flex justify-between text-text-sub">
           <dt>{{ 'CART.SUBTOTAL' | translate }}</dt>
           <dd>EGP {{ order.subtotal | number: '1.0-0' }}</dd>
@@ -114,7 +153,7 @@
             }
           </dd>
         </div>
-        <div class="flex justify-between border-t border-border pt-2 text-base font-semibold text-secondary">
+        <div class="flex justify-between border-t border-black/[0.06] pt-2 text-base font-semibold text-secondary">
           <dt>{{ 'CART.TOTAL' | translate }}</dt>
           <dd>EGP {{ order.total | number: '1.0-0' }}</dd>
         </div>

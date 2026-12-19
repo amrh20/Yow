@@ -8,7 +8,7 @@
     </span>
     <h2 class="mb-2 text-xl font-bold">{{ 'LOCATION.TITLE' | translate }}</h2>
     <p class="mb-6 text-sm text-gray-500">{{ 'LOCATION.BODY' | translate }}</p>
-    <button type="button" class="mb-3 w-full rounded-xl bg-primary py-3 font-semibold text-white" (click)="allow()">
+    <button type="button" class="mb-3 w-full rounded-full bg-secondary py-3 font-semibold text-white transition hover:bg-secondary/90" (click)="allow()">
       {{ 'LOCATION.ALLOW' | translate }}
     </button>
     <button type="button" class="w-full bg-transparent py-2 font-medium text-gray-500 hover:text-black" (click)="dismiss()">

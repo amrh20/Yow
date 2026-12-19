@@ -56,8 +56,8 @@
         <div class="py-2">
           @if (summary().appliedCoupon) {
             <div class="flex items-center justify-between gap-3">
-              <dt class="text-text-sub">{{ 'CART.DISCOUNT' | translate }} ({{ summary().appliedCoupon }})</dt>
-              <dd class="font-medium text-success">- EGP {{ summary().discount | number:'1.0-0' }}</dd>
+              <dt class="min-w-0 flex-1 truncate text-text-sub">{{ 'CART.DISCOUNT' | translate }} ({{ summary().appliedCoupon }})</dt>
+              <dd class="shrink-0 font-medium text-success">- EGP {{ summary().discount | number:'1.0-0' }}</dd>
             </div>
             <button type="button" class="mt-1 text-xs font-medium text-primary underline" (click)="removeCoupon()">{{ 'CART.REMOVE' | translate }}</button>
           } @else {
@@ -132,8 +132,8 @@
           @if (summary().appliedCoupon) {
             <div>
               <div class="flex items-center justify-between gap-3">
-                <dt class="text-text-sub">{{ 'CART.DISCOUNT' | translate }} ({{ summary().appliedCoupon }})</dt>
-                <dd class="font-medium text-success">- EGP {{ summary().discount | number:'1.0-0' }}</dd>
+                <dt class="min-w-0 flex-1 truncate text-text-sub">{{ 'CART.DISCOUNT' | translate }} ({{ summary().appliedCoupon }})</dt>
+                <dd class="shrink-0 font-medium text-success">- EGP {{ summary().discount | number:'1.0-0' }}</dd>
               </div>
               <button type="button" class="mt-1 text-xs font-medium text-primary underline" (click)="removeCoupon()">{{ 'CART.REMOVE' | translate }}</button>
             </div>

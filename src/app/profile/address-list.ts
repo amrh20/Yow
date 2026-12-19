@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -7,7 +8,7 @@ import { CustomerAddress, CustomerProfileService } from './customer-profile.serv
 
 @Component({
   selector: 'app-address-list',
-  imports: [AddressFormComponent, TranslatePipe],
+  imports: [AddressFormComponent, NgClass, TranslatePipe],
   templateUrl: './address-list.html',
 })
 export class AddressListComponent implements OnInit {

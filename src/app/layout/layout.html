@@ -3,27 +3,79 @@
   [class.font-ar]="currentLang() === 'ar'"
 >
   <header class="sticky top-0 z-40 bg-surface-soft shadow-sm md:shadow-none">
+    <ng-template #searchSuggest>
+      @if (suggestionsOpen() && searchQuery().trim().length >= 2) {
+        <div class="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-light bg-white shadow-lg">
+          @if (searching() && suggestions().length === 0) {
+            <p class="px-4 py-3 text-sm text-text-sub">{{ 'LAYOUT.SEARCH' | translate }}…</p>
+          } @else if (suggestions().length === 0) {
+            <p class="px-4 py-3 text-sm text-text-sub">{{ 'LAYOUT.NO_RESULTS' | translate }}</p>
+          } @else {
+            @for (item of suggestions(); track item.id) {
+              <a
+                [routerLink]="['/product', item.id]"
+                class="flex items-center gap-3 px-3 py-2 hover:bg-surface-gray"
+                (click)="closeSuggestions()"
+              >
+                <img [src]="item.image" [alt]="item.name | productLabel: (item.nameAr ?? '')" class="h-12 w-12 shrink-0 rounded-lg bg-surface-gray object-cover" />
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-sm font-medium text-text">{{ item.name | productLabel: (item.nameAr ?? '') }}</span>
+                  <span class="block text-sm font-semibold text-secondary">EGP {{ item.finalPrice | number: '1.0-0' }}</span>
+                </span>
+                <span class="hidden shrink-0 items-center rounded-full border border-secondary px-3 py-1 text-xs font-medium text-secondary sm:inline-flex">
+                  {{ 'LAYOUT.VIEW_PRODUCT' | translate }}
+                </span>
+              </a>
+            }
+          }
+          <button type="submit" class="w-full border-t border-light px-4 py-3 text-sm font-semibold text-primary hover:bg-surface-gray">
+            {{ 'LAYOUT.VIEW_ALL' | translate }}
+          </button>
+        </div>
+      }
+    </ng-template>
     <div class="mx-auto flex w-full max-w-content flex-col gap-3 px-4 py-3 md:gap-6 md:px-8 md:py-6">
       <div class="flex items-center gap-4 md:gap-12">
         <a routerLink="/" class="shrink-0" [attr.aria-label]="'NAV.HOME' | translate">
           <img src="/assets/brand/yow-logo.svg" alt="yow!" class="h-8 w-auto md:h-10" width="200" height="48" />
         </a>
 
-        <label class="relative hidden h-12 min-w-0 flex-1 items-center gap-4 rounded-full border border-light bg-white py-2 ps-2 pe-3 md:flex">
+        <form class="relative hidden h-12 min-w-0 flex-1 items-center gap-3 rounded-full border border-light bg-white py-2 ps-2 pe-3 lg:flex" (submit)="submitSearch($event)">
           <span class="sr-only">{{ 'LAYOUT.SEARCH' | translate }}</span>
-          <span class="hidden h-8 shrink-0 items-center gap-2 rounded-full bg-surface-gray px-6 py-2 text-xs leading-4 text-text lg:inline-flex">
-            {{ 'LAYOUT.ALL_CATEGORIES' | translate }}
-            <img src="/assets/icons/header/chevron-down.svg" alt="" class="header-icon" width="16" height="16" />
-          </span>
+          <div class="relative shrink-0">
+            <button
+              type="button"
+              class="inline-flex h-8 max-w-[11rem] items-center gap-2 rounded-full bg-surface-gray px-4 text-xs leading-4 text-text"
+              (click)="toggleCategoryMenu($event)"
+            >
+              <span class="truncate">{{ searchCategoryLabel() }}</span>
+              <img src="/assets/icons/header/chevron-down.svg" alt="" class="header-icon shrink-0" width="16" height="16" />
+            </button>
+            @if (categoryMenuOpen()) {
+              <div class="absolute start-0 top-full z-50 mt-2 max-h-72 w-56 overflow-auto rounded-2xl border border-light bg-white py-2 shadow-lg">
+                <button type="button" class="block w-full px-4 py-2 text-start text-sm hover:bg-surface-gray" (click)="selectSearchCategory(null, $event)">
+                  {{ 'LAYOUT.ALL_CATEGORIES' | translate }}
+                </button>
+                @for (category of categories(); track category.slug) {
+                  <button type="button" class="block w-full px-4 py-2 text-start text-sm hover:bg-surface-gray" (click)="selectSearchCategory(category.slug, $event)">
+                    {{ category.name | categoryLabel: category.nameAr }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
           <input
             type="search"
             [value]="searchQuery()"
             (input)="onSearchInput($any($event.target).value)"
             [placeholder]="'LAYOUT.SEARCH_ANYTHING' | translate"
-            class="min-w-0 flex-1 bg-transparent text-xs leading-4 text-text outline-none placeholder:text-text-sub"
+            class="min-w-0 flex-1 bg-transparent text-sm leading-5 text-text outline-none placeholder:text-text-sub"
           />
-          <img src="/assets/icons/header/search.svg" alt="" class="header-icon shrink-0" width="16" height="16" />
-        </label>
+          <button type="submit" class="inline-flex shrink-0 items-center justify-center" [attr.aria-label]="'LAYOUT.SEARCH' | translate">
+            <img src="/assets/icons/header/search.svg" alt="" class="header-icon" width="16" height="16" />
+          </button>
+          <ng-container *ngTemplateOutlet="searchSuggest" />
+        </form>
 
         <div class="ms-auto flex items-center gap-4 md:gap-6">
           <button
@@ -35,7 +87,16 @@
             <img src="/assets/icons/header/location.svg" alt="" class="header-icon-lg" width="24" height="24" />
           </button>
 
-          <div class="hidden items-center gap-2 md:flex">
+          <button
+            type="button"
+            class="hidden h-6 w-6 items-center justify-center md:inline-flex lg:hidden"
+            [attr.aria-label]="'LOCATION.DELIVER' | translate"
+            (click)="openLocationPicker()"
+          >
+            <img src="/assets/icons/header/location.svg" alt="" class="header-icon-lg" width="24" height="24" />
+          </button>
+
+          <div class="hidden items-center gap-2 lg:flex">
             <img src="/assets/icons/header/location.svg" alt="" class="header-icon" width="16" height="16" />
             <span class="text-sm leading-6 text-text">{{ 'LOCATION.DELIVER' | translate }}:</span>
             <button
@@ -53,10 +114,10 @@
           <a
             [routerLink]="isLoggedIn ? '/profile' : '/login'"
             [attr.aria-label]="'LAYOUT.ACCOUNT' | translate"
-            class="hidden h-6 w-6 items-center justify-center md:inline-flex"
+            class="hidden h-8 w-8 items-center justify-center md:inline-flex"
           >
             @if (isLoggedIn) {
-              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold leading-none text-white">
+              <span class="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-xs font-bold leading-none text-white">
                 {{ userInitials }}
               </span>
             } @else {
@@ -75,9 +136,22 @@
           </button>
 
           <a
+            routerLink="/wishlist"
+            [attr.aria-label]="'LAYOUT.WISHLIST' | translate"
+            class="relative hidden h-6 w-6 items-center justify-center text-text hover:text-primary md:inline-flex"
+          >
+            <img src="/assets/icons/header/heart.svg" alt="" class="header-icon-lg" width="24" height="24" />
+            @if (wishlistCount() > 0) {
+              <span class="absolute start-2.5 -top-3 flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1 text-xs leading-4 text-white">
+                {{ wishlistCount() }}
+              </span>
+            }
+          </a>
+
+          <a
             routerLink="/cart"
             [attr.aria-label]="'LAYOUT.CART' | translate"
-            class="relative inline-flex items-center gap-2 text-sm leading-6 text-text hover:text-primary"
+            class="relative inline-flex h-6 w-6 items-center justify-center text-text hover:text-primary"
           >
             <span data-cart-target class="relative inline-flex h-6 w-6 items-center justify-center">
               <img src="/assets/icons/header/bag.svg" alt="" class="header-icon-lg" width="24" height="24" />
@@ -87,12 +161,11 @@
                 </span>
               }
             </span>
-            <span class="hidden md:inline">{{ 'LAYOUT.CART' | translate }}</span>
           </a>
         </div>
       </div>
 
-      <label class="relative flex h-11 items-center rounded-full border border-light bg-white px-3 py-2 md:hidden">
+      <form class="relative flex h-11 items-center rounded-full border border-light bg-white px-3 py-2 md:hidden" (submit)="submitSearch($event)">
         <span class="sr-only">{{ 'LAYOUT.SEARCH' | translate }}</span>
         <img src="/assets/icons/header/search.svg" alt="" class="pointer-events-none absolute start-3 header-icon" width="16" height="16" />
         <input
@@ -102,7 +175,45 @@
           [placeholder]="'LAYOUT.SEARCH_ANYTHING' | translate"
           class="h-9 w-full bg-transparent ps-8 pe-3 text-sm outline-none placeholder:text-text-sub"
         />
-      </label>
+        <ng-container *ngTemplateOutlet="searchSuggest" />
+      </form>
+
+      <form class="relative hidden h-12 items-center gap-3 rounded-full border border-light bg-white py-2 ps-2 pe-3 md:flex lg:hidden" (submit)="submitSearch($event)">
+        <span class="sr-only">{{ 'LAYOUT.SEARCH' | translate }}</span>
+        <div class="relative shrink-0">
+          <button
+            type="button"
+            class="inline-flex h-9 max-w-[10rem] items-center gap-2 rounded-full bg-surface-gray px-4 text-sm text-text"
+            (click)="toggleCategoryMenu($event)"
+          >
+            <span class="truncate">{{ searchCategoryLabel() }}</span>
+            <img src="/assets/icons/header/chevron-down.svg" alt="" class="header-icon shrink-0" width="16" height="16" />
+          </button>
+        </div>
+        <input
+          type="search"
+          [value]="searchQuery()"
+          (input)="onSearchInput($any($event.target).value)"
+          [placeholder]="'LAYOUT.SEARCH_ANYTHING' | translate"
+          class="min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-text-sub"
+        />
+        <button type="submit" class="inline-flex shrink-0" [attr.aria-label]="'LAYOUT.SEARCH' | translate">
+          <img src="/assets/icons/header/search.svg" alt="" class="header-icon" width="16" height="16" />
+        </button>
+        <ng-container *ngTemplateOutlet="searchSuggest" />
+      </form>
+      @if (categoryMenuOpen()) {
+        <div class="hidden max-h-60 overflow-auto rounded-2xl border border-light bg-white py-2 shadow-lg md:block lg:hidden">
+          <button type="button" class="block w-full px-4 py-2 text-start text-sm hover:bg-surface-gray" (click)="selectSearchCategory(null, $event)">
+            {{ 'LAYOUT.ALL_CATEGORIES' | translate }}
+          </button>
+          @for (category of categories(); track category.slug) {
+            <button type="button" class="block w-full px-4 py-2 text-start text-sm hover:bg-surface-gray" (click)="selectSearchCategory(category.slug, $event)">
+              {{ category.name | categoryLabel: category.nameAr }}
+            </button>
+          }
+        </div>
+      }
 
       <nav class="header-categories" aria-label="Categories">
         <a
@@ -269,7 +380,7 @@
         [class.text-primary]="mobileTab() === 3"
       >
         @if (isLoggedIn) {
-          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white transition-transform duration-200" [class.scale-105]="mobileTab() === 3" [class.-translate-y-0.5]="mobileTab() === 3">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-xs font-bold text-white transition-transform duration-200" [class.scale-105]="mobileTab() === 3" [class.-translate-y-0.5]="mobileTab() === 3">
             {{ userInitials }}
           </span>
         } @else {

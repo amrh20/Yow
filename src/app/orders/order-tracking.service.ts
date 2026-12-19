@@ -44,6 +44,7 @@ export interface TrackOrderResponse {
   _id?: string;
   orderNumber: string;
   status: string;
+  createdAt?: string;
   subtotal: number;
   shipping: number;
   total: number;

@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -25,7 +25,9 @@ type OrderPhase = TimelineStep | 'CANCELLED';
 @Component({
   selector: 'app-order-details',
   imports: [
+    DatePipe,
     DecimalPipe,
+    NgClass,
     RouterLink,
     TranslatePipe,
     ProductLabelPipe,
@@ -49,6 +51,18 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
   readonly missing = signal(false);
   readonly order = signal<TrackOrderResponse | null>(null);
   readonly reviewTarget = signal<TrackOrderItem | null>(null);
+
+  get backLink(): string {
+    return this.auth.isLoggedIn() ? '/profile' : '/track';
+  }
+
+  get backQueryParams(): Record<string, string> | null {
+    return this.auth.isLoggedIn() ? { tab: 'orders' } : null;
+  }
+
+  get backLabelKey(): string {
+    return this.auth.isLoggedIn() ? 'TRACK.BACK_TO_ORDERS' : 'TRACK.BACK';
+  }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
@@ -99,6 +113,27 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
 
   canRateItems(): boolean {
     return this.auth.isLoggedIn() && this.phase() === 'DELIVERED';
+  }
+
+  getStatusClass(status: string): string {
+    const s = status.toUpperCase();
+    switch (s) {
+      case 'PENDING':
+        return 'bg-card-yellow text-warning';
+      case 'CONFIRMED':
+      case 'PROCESSING':
+        return 'bg-card-blue text-url';
+      case 'SHIPPED':
+        return 'bg-card-purple text-secondary';
+      case 'DELIVERED':
+        return 'bg-card-teal text-success';
+      case 'CANCELLED':
+      case 'CANCELED':
+      case 'RETURNED':
+        return 'bg-card-pink text-error';
+      default:
+        return 'bg-surface-gray text-muted';
+    }
   }
 
   openReview(item: TrackOrderItem): void {

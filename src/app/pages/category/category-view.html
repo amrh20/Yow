@@ -5,6 +5,11 @@
       <a routerLink="/shop" class="mt-4 inline-block text-sm text-text-sub hover:text-primary">{{ 'SHOP.BROWSE' | translate }}</a>
     </section>
   } @else {
+    @if (searchText()) {
+      <h1 class="mb-6 text-lg font-semibold tracking-tight text-text md:text-2xl">
+        {{ 'SHOP.SEARCH_FOR' | translate: { query: searchText() } }}
+      </h1>
+    }
     <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-6">
       <div class="flex items-start justify-between gap-3 md:hidden">
         <div>
@@ -85,7 +90,9 @@
         [class.max-md:w-[min(20rem,88vw)]]="filtersOpen()"
         [class.max-md:overflow-y-auto]="filtersOpen()"
         [class.max-md:bg-surface-soft]="filtersOpen()"
-        [class.max-md:p-5]="filtersOpen()"
+        [class.max-md:px-5]="filtersOpen()"
+        [class.max-md:pt-[max(1.25rem,env(safe-area-inset-top))]]="filtersOpen()"
+        [class.max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]]="filtersOpen()"
         [class.max-md:shadow-xl]="filtersOpen()"
       >
         <div class="mb-4 flex items-center justify-between md:hidden">
@@ -255,26 +262,26 @@
                     <span class="price-slider-value">{{ sliderTo() }}</span>
                   </button>
                 </div>
-                <div class="mt-5 flex items-center justify-between gap-3">
-                  <label class="flex min-w-0 items-center gap-2 text-sm font-medium text-secondary">
-                    <span>{{ 'SHOP.FROM' | translate }}</span>
-                    <span class="flex h-10 min-w-[5.5rem] items-center gap-1.5 rounded-full border border-light bg-white px-3">
+                <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <label class="flex min-w-0 items-center justify-between gap-2 text-sm font-medium text-secondary sm:justify-start">
+                    <span class="shrink-0">{{ 'SHOP.FROM' | translate }}</span>
+                    <span class="flex h-10 min-w-0 flex-1 items-center gap-1.5 rounded-full border border-light bg-white px-3 sm:min-w-[5.5rem] sm:flex-initial">
                       <span class="text-sm text-text-sub">EGP</span>
                       <input
                         type="number"
-                        class="price-input w-12 bg-transparent text-sm text-text outline-none"
+                        class="price-input w-full min-w-0 bg-transparent text-sm text-text outline-none sm:w-12"
                         [value]="sliderFrom()"
                         (change)="onPriceFromInput($any($event.target).value)"
                       />
                     </span>
                   </label>
-                  <label class="flex min-w-0 items-center gap-2 text-sm font-medium text-secondary">
-                    <span>{{ 'SHOP.TO' | translate }}</span>
-                    <span class="flex h-10 min-w-[5.5rem] items-center gap-1.5 rounded-full border border-light bg-white px-3">
+                  <label class="flex min-w-0 items-center justify-between gap-2 text-sm font-medium text-secondary sm:justify-start">
+                    <span class="shrink-0">{{ 'SHOP.TO' | translate }}</span>
+                    <span class="flex h-10 min-w-0 flex-1 items-center gap-1.5 rounded-full border border-light bg-white px-3 sm:min-w-[5.5rem] sm:flex-initial">
                       <span class="text-sm text-text-sub">EGP</span>
                       <input
                         type="number"
-                        class="price-input w-12 bg-transparent text-sm text-text outline-none"
+                        class="price-input w-full min-w-0 bg-transparent text-sm text-text outline-none sm:w-12"
                         [value]="sliderTo()"
                         (change)="onPriceToInput($any($event.target).value)"
                       />
@@ -329,7 +336,7 @@
           </div>
         }
 
-        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div class="mb-4 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
           <p class="text-sm text-text-sub">
             {{ 'SHOP.SHOWING_RESULTS' | translate }}
             <span class="mx-1 font-medium text-text">{{ resultRange() }}</span>
@@ -337,14 +344,14 @@
             <span class="mx-1 font-medium text-text">{{ products().length }}</span>
             {{ 'SHOP.TOTAL_RESULTS' | translate }}
           </p>
-          <div class="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
-            <div class="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial">
-              <svg class="hidden h-6 w-6 shrink-0 text-text sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <div class="flex min-w-0 flex-wrap items-center gap-2 md:gap-3">
+            <div class="flex min-w-0 flex-1 items-center gap-2 md:flex-initial">
+              <svg class="hidden h-6 w-6 shrink-0 text-text md:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                 <path stroke-linecap="round" d="M7 7h10M7 12h6M7 17h10M4 7h.01M4 12h.01M4 17h.01" />
               </svg>
-              <span class="hidden shrink-0 text-sm text-text-sub sm:inline">{{ 'SHOP.SORT_BY' | translate }}</span>
+              <span class="hidden shrink-0 text-sm text-text-sub md:inline">{{ 'SHOP.SORT_BY' | translate }}</span>
               <select
-                class="h-8 min-w-0 flex-1 cursor-pointer rounded-full border border-light bg-white px-3 text-xs text-text outline-none sm:flex-initial sm:px-4"
+                class="h-8 min-w-0 flex-1 cursor-pointer rounded-full border border-light bg-white px-3 text-xs text-text outline-none md:flex-initial md:px-4"
                 [value]="sort()"
                 (change)="setSort($any($event.target).value)"
               >
@@ -356,7 +363,7 @@
             <div class="flex h-10 shrink-0 items-center rounded-full bg-white p-1">
               <button
                 type="button"
-                class="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs sm:px-3"
+                class="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs md:px-3"
                 [class.bg-secondary]="viewMode() === 'card'"
                 [class.text-white]="viewMode() === 'card'"
                 [class.text-text]="viewMode() !== 'card'"
@@ -365,11 +372,11 @@
                 <svg class="h-3 w-3" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
                   <path d="M0 0h5v5H0V0zm7 0h5v5H7V0zM0 7h5v5H0V7zm7 0h5v5H7V7z" />
                 </svg>
-                {{ 'SHOP.CARD' | translate }}
+                <span class="hidden sm:inline">{{ 'SHOP.CARD' | translate }}</span>
               </button>
               <button
                 type="button"
-                class="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs sm:px-3"
+                class="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs md:px-3"
                 [class.bg-secondary]="viewMode() === 'list'"
                 [class.text-white]="viewMode() === 'list'"
                 [class.text-text]="viewMode() !== 'list'"
@@ -378,7 +385,7 @@
                 <svg class="h-3 w-3" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
                   <path d="M0 1h12v2H0V1zm0 4h12v2H0V5zm0 4h12v2H0V9z" />
                 </svg>
-                {{ 'SHOP.LIST' | translate }}
+                <span class="hidden sm:inline">{{ 'SHOP.LIST' | translate }}</span>
               </button>
             </div>
           </div>

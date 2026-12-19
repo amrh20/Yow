@@ -4,12 +4,12 @@
   <div class="relative -mt-6 -mb-6 w-screen max-w-[100vw] ms-[calc(50%-50vw)] md:-mt-8 md:-mb-8">
     <div class="bg-white">
       <nav
-        class="mx-auto flex w-full max-w-content flex-wrap items-center gap-1.5 overflow-hidden px-4 py-6 text-sm text-text-sub sm:gap-2 md:px-8"
+        class="mx-auto flex w-full max-w-content flex-wrap items-center gap-1.5 px-4 py-6 text-sm text-text-sub sm:gap-2 md:px-8"
         aria-label="Breadcrumb"
       >
         <a
           routerLink="/"
-          class="inline-flex items-center text-text hover:text-primary"
+          class="inline-flex shrink-0 items-center text-text hover:text-primary"
           [attr.aria-label]="'SHOP.BREADCRUMB_HOME' | translate"
         >
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -17,9 +17,9 @@
           </svg>
         </a>
         @for (crumb of crumbs(); track $index) {
-          <span class="text-text-sub" aria-hidden="true">›</span>
+          <span class="shrink-0 text-text-sub" aria-hidden="true">›</span>
           @if (crumb.link && !$last) {
-            <a [routerLink]="crumb.link" class="text-text-sub hover:text-primary">
+            <a [routerLink]="crumb.link" class="min-w-0 max-w-[40vw] truncate text-text-sub hover:text-primary sm:max-w-none">
               @if (crumb.labelKey) {
                 {{ crumb.labelKey | translate }}
               } @else {
@@ -27,7 +27,7 @@
               }
             </a>
           } @else {
-            <span class="text-text">
+            <span class="min-w-0 max-w-[55vw] truncate text-text sm:max-w-none sm:whitespace-normal sm:break-words">
               @if (crumb.labelKey) {
                 {{ crumb.labelKey | translate }}
               } @else {

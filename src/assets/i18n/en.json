@@ -28,6 +28,9 @@
     "SEARCH": "Search",
     "SEARCH_ANYTHING": "Search anything",
     "ALL_CATEGORIES": "All categories",
+    "VIEW_ALL": "View all",
+    "VIEW_PRODUCT": "View",
+    "NO_RESULTS": "No matching products",
     "ACCOUNT": "Account",
     "WISHLIST": "Wishlist",
     "CART": "Cart",
@@ -145,6 +148,7 @@
     "NOT_FOUND": "Category not found",
     "BROWSE": "Browse all products",
     "ALL": "All products",
+    "SEARCH_FOR": "Search results for \"{{query}}\"",
     "ALL_SHORT": "All",
     "PIECES": "pieces",
     "FILTERS": "Filters",
@@ -329,6 +333,7 @@
     "TRACK_ORDER": "Track Order",
     "DETAILS": "Order details",
     "BACK": "Back to tracking",
+    "BACK_TO_ORDERS": "Back to Orders",
     "LOADING": "Loading order…"
   },
   "AUTH": {

@@ -47,11 +47,11 @@
         </div>
       }
 
-      <div class="order-1 flex min-h-[280px] min-w-0 items-center justify-center rounded-[24px] bg-surface-gray p-4 sm:min-h-[320px] sm:p-8 lg:order-none lg:min-h-[460px]">
+      <div class="order-1 flex min-h-[200px] min-w-0 items-center justify-center rounded-[24px] bg-surface-gray p-3 sm:min-h-[280px] sm:p-8 lg:order-none lg:min-h-[460px]">
         <img
           [src]="activeImage()"
           [alt]="item.name | productLabel: (item.nameAr ?? '')"
-          class="product-hero-image max-h-[420px] w-full object-contain"
+          class="product-hero-image max-h-[260px] w-full object-contain sm:max-h-[420px]"
         />
       </div>
 
@@ -210,8 +210,8 @@
           </div>
         }
 
-        <div class="mt-8 flex min-w-0 flex-wrap items-center gap-3 sm:flex-nowrap">
-          <div class="flex h-12 shrink-0 items-center gap-1 rounded-full border border-[#E4E4E7] px-1.5">
+        <div class="mt-8 flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center md:flex-nowrap">
+          <div class="flex h-12 w-full shrink-0 items-center justify-center gap-1 rounded-full border border-[#E4E4E7] px-1.5 sm:w-auto">
             <button
               type="button"
               class="inline-flex h-9 w-9 items-center justify-center"
@@ -232,7 +232,7 @@
           </div>
           <button
             type="button"
-            class="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-full px-4 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:bg-light disabled:text-muted sm:px-6"
+            class="inline-flex h-11 w-full min-w-0 items-center justify-center rounded-full px-4 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:bg-light disabled:text-muted sm:flex-1 sm:px-6"
             [class.bg-secondary]="isCurrentlyInStock && !added()"
             [class.bg-success]="isCurrentlyInStock && added()"
             [disabled]="!isCurrentlyInStock"

@@ -1,3 +1,4 @@
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -5,8 +6,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { CustomerAuthService } from '../auth/customer-auth.service';
 import { CartService } from '../cart/cart.service';
-import { CatalogService } from '../catalog/catalog.service';
-import { CategoryLabelPipe } from '../i18n/localize';
+import { CatalogService, Product } from '../catalog/catalog.service';
+import { CategoryLabelPipe, ProductLabelPipe } from '../i18n/localize';
 import { DeliveryAddressDialogComponent } from '../location/delivery-address-dialog';
 import { DeliveryAddressService } from '../location/delivery-address.service';
 import { LocationPromptComponent } from '../location/location-prompt';
@@ -28,6 +29,9 @@ import { WishlistService } from '../wishlist/wishlist.service';
     LocationPromptComponent,
     DeliveryAddressDialogComponent,
     CategoryLabelPipe,
+    ProductLabelPipe,
+    DecimalPipe,
+    NgTemplateOutlet,
   ],
   templateUrl: './layout.html',
   styleUrl: './layout.scss',
@@ -61,6 +65,12 @@ export class LayoutComponent implements OnInit {
   readonly menuOpen = signal(false);
   readonly searchOpen = signal(false);
   readonly searchQuery = signal('');
+  readonly searchCategorySlug = signal<string | null>(null);
+  readonly categoryMenuOpen = signal(false);
+  readonly suggestions = signal<Product[]>([]);
+  readonly suggestionsOpen = signal(false);
+  readonly searching = signal(false);
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
   readonly showAddressDialog = signal(false);
   readonly cartCount = this.cart.count;
   readonly wishlistCount = this.wishlist.count;
@@ -79,7 +89,10 @@ export class LayoutComponent implements OnInit {
     this.syncMobileTab(this.router.url);
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe((event) => this.syncMobileTab(event.urlAfterRedirects));
+      .subscribe((event) => {
+        this.syncMobileTab(event.urlAfterRedirects);
+        this.suggestionsOpen.set(false);
+      });
 
     this.translate.setFallbackLang('en');
     const saved = localStorage.getItem('yow-lang');
@@ -138,6 +151,90 @@ export class LayoutComponent implements OnInit {
 
   onSearchInput(value: string): void {
     this.searchQuery.set(value);
+    if (this.searchTimer) {
+      clearTimeout(this.searchTimer);
+    }
+    const q = value.trim();
+    if (q.length < 2) {
+      this.suggestions.set([]);
+      this.suggestionsOpen.set(false);
+      this.searching.set(false);
+      return;
+    }
+    this.suggestionsOpen.set(true);
+    this.searching.set(true);
+    this.searchTimer = setTimeout(() => this.fetchSuggestions(q), 250);
+  }
+
+  closeSuggestions(): void {
+    this.suggestionsOpen.set(false);
+  }
+
+  toggleCategoryMenu(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.categoryMenuOpen.update((open) => !open);
+  }
+
+  selectSearchCategory(slug: string | null, event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.searchCategorySlug.set(slug);
+    this.categoryMenuOpen.set(false);
+    const q = this.searchQuery().trim();
+    if (q.length >= 2) {
+      this.fetchSuggestions(q);
+    }
+  }
+
+  searchCategoryLabel(): string {
+    const slug = this.searchCategorySlug();
+    if (!slug) {
+      return this.translate.instant('LAYOUT.ALL_CATEGORIES');
+    }
+    const category = this.categories().find((item) => item.slug === slug);
+    if (!category) {
+      return this.translate.instant('LAYOUT.ALL_CATEGORIES');
+    }
+    return this.currentLang() === 'ar'
+      ? category.nameAr || category.name
+      : category.nameEn || category.name;
+  }
+
+  submitSearch(event: Event): void {
+    event.preventDefault();
+    this.categoryMenuOpen.set(false);
+    this.suggestionsOpen.set(false);
+    const q = this.searchQuery().trim();
+    const slug = this.searchCategorySlug();
+    const commands = slug ? ['/category', slug] : ['/shop'];
+    void this.router.navigate(commands, {
+      queryParams: { q: q || null, page: null },
+    });
+  }
+
+  private fetchSuggestions(q: string): void {
+    this.searching.set(true);
+    this.catalog
+      .listProducts({
+        q,
+        category: this.searchCategorySlug() ?? undefined,
+        limit: 6,
+      })
+      .subscribe({
+        next: (items) => {
+          if (this.searchQuery().trim() !== q) {
+            return;
+          }
+          this.suggestions.set(items);
+          this.searching.set(false);
+          this.suggestionsOpen.set(true);
+        },
+        error: () => {
+          this.suggestions.set([]);
+          this.searching.set(false);
+        },
+      });
   }
 
   scrollTop(): void {

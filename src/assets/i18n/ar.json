@@ -28,6 +28,9 @@
     "SEARCH": "بحث",
     "SEARCH_ANYTHING": "ابحث عن أي شيء",
     "ALL_CATEGORIES": "كل التصنيفات",
+    "VIEW_ALL": "عرض الكل",
+    "VIEW_PRODUCT": "عرض",
+    "NO_RESULTS": "لا توجد منتجات مطابقة",
     "ACCOUNT": "الحساب",
     "WISHLIST": "المفضلة",
     "CART": "السلة",
@@ -145,6 +148,7 @@
     "NOT_FOUND": "التصنيف غير موجود",
     "BROWSE": "تصفح كل المنتجات",
     "ALL": "كل المنتجات",
+    "SEARCH_FOR": "نتائج البحث عن \"{{query}}\"",
     "ALL_SHORT": "الكل",
     "PIECES": "قطعة",
     "FILTERS": "الفلاتر",
@@ -329,6 +333,7 @@
     "TRACK_ORDER": "تتبع الطلب",
     "DETAILS": "تفاصيل الطلب",
     "BACK": "العودة للتتبع",
+    "BACK_TO_ORDERS": "العودة للطلبات",
     "LOADING": "جاري تحميل الطلب…"
   },
   "AUTH": {

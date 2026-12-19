@@ -224,9 +224,9 @@
           <dd class="font-medium text-text">{{ summary().shipping === 0 ? ('CART.FREE' | translate) : ('EGP ' + (summary().shipping | number:'1.0-0')) }}</dd>
         </div>
         @if (summary().appliedCoupon) {
-          <div class="flex justify-between">
-            <dt class="text-text-sub">{{ 'CART.DISCOUNT' | translate }} ({{ summary().appliedCoupon }})</dt>
-            <dd class="font-medium text-success">- EGP {{ summary().discount | number:'1.0-0' }}</dd>
+          <div class="flex justify-between gap-3">
+            <dt class="min-w-0 flex-1 truncate text-text-sub">{{ 'CART.DISCOUNT' | translate }} ({{ summary().appliedCoupon }})</dt>
+            <dd class="shrink-0 font-medium text-success">- EGP {{ summary().discount | number:'1.0-0' }}</dd>
           </div>
         }
         <div class="flex justify-between border-t border-border pt-3 text-base font-semibold text-secondary">
@@ -239,7 +239,7 @@
       </p>
       <button
         type="button"
-        class="mt-5 h-12 w-full rounded-full bg-primary text-sm font-medium text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-light disabled:text-muted"
+        class="mt-5 h-12 w-full rounded-full bg-secondary text-sm font-medium text-white transition hover:bg-secondary/90 disabled:cursor-not-allowed disabled:bg-light disabled:text-muted"
         [disabled]="placing()"
         (click)="placeOrder()"
       >

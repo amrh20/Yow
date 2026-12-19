@@ -1,6 +1,6 @@
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PageCrumb, PageShellComponent } from '../layout/page-shell';
@@ -39,6 +39,7 @@ export class ProfileComponent implements OnInit {
   private readonly wishlist = inject(WishlistService);
   private readonly ordersApi = inject(OrderTrackingService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly crumbs: PageCrumb[] = [{ labelKey: 'NAV.PROFILE' }];
   readonly user = this.auth.currentUser;
@@ -59,6 +60,9 @@ export class ProfileComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('tab') === 'orders') {
+      this.activeTab = 'orders';
+    }
     if (this.auth.isLoggedIn()) {
       this.profile.loadProfile().subscribe({
         next: (account) => this.auth.applyProfile(account.fullName, account.mobileNumber),
@@ -76,6 +80,11 @@ export class ProfileComponent implements OnInit {
 
   showTab(tab: 'details' | 'orders'): void {
     this.activeTab = tab;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: tab === 'orders' ? { tab: 'orders' } : {},
+      replaceUrl: true,
+    });
   }
 
   setOrdersPage(page: number): void {

@@ -187,6 +187,7 @@ export interface ProductListQuery {
   minRating?: number | null;
   minPrice?: number | null;
   maxPrice?: number | null;
+  q?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -245,6 +246,9 @@ export class CatalogService {
     }
     if (query.maxPrice != null) {
       params = params.set('maxPrice', String(query.maxPrice));
+    }
+    if (query.q?.trim()) {
+      params = params.set('q', query.q.trim());
     }
 
     return this.http

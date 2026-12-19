@@ -68,6 +68,7 @@ export class CategoryViewComponent {
   readonly page = signal(1);
   readonly pageSize = PAGE_SIZE;
   readonly loading = signal(false);
+  readonly searchText = signal('');
   readonly showMoreCategories = signal(false);
   readonly sectionOpen = signal({ category: true, offers: true, rating: true, price: true });
   readonly ratingOptions = RATING_OPTIONS;
@@ -219,10 +220,12 @@ export class CategoryViewComponent {
       }
       const page = Number(query.get('page'));
       this.page.set(Number.isFinite(page) && page > 0 ? Math.floor(page) : 1);
+      this.searchText.set(query.get('q')?.trim() ?? '');
     });
 
     effect(() => {
       const slug = this.slug();
+      const queryText = this.searchText().trim().toLowerCase();
       const sort = this.sort();
       const saleOnly = this.saleOnly();
       const minRating = this.minRating();
@@ -243,6 +246,7 @@ export class CategoryViewComponent {
           minRating,
           minPrice,
           maxPrice,
+          q: queryText || null,
         })
         .subscribe({
           next: (items) => {
